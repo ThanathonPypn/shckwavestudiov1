@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shckwave Studio — โปรแกรมแต่งรูปและตัดต่อภาพบนเว็บ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,700;1,400;1,700&family=Kanit:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+Thai:wght@400;700&family=Prompt:ital,wght@0,400;0,700;1,400;1,700&display=swap">
   <style>
     :root {
       --bg: #2c2d32;
       --surface: #24252a;
       --surface-2: #2e3036;
       --surface-3: #393b42;
-      --border: #42444d;
+      --border: #555966;
       --ink: #f1f5f9;
       --muted: #94a3b8;
       --brand: #3b82f6;
@@ -21,7 +24,7 @@
       --success: #10b981;
       --viewport-bg: #2c2d32;
       --empty-bg: radial-gradient(circle at center, #33353b 0%, #2c2d32 100%);
-      --border-hover: #565965;
+      --border-hover: #747a8a;
       --active-ink: #93c5fd;
       --radius: 8px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
@@ -371,71 +374,77 @@
     .crop-box {
       position: absolute;
       border: 2px solid #ffffff;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58);
+      outline: 1.5px solid rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62);
       cursor: move;
     }
     .crop-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px);
       background-size: 33.333% 33.333%;
       pointer-events: none;
     }
     .crop-handle {
       position: absolute;
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       background: #fff;
-      border: 2px solid var(--brand);
-      border-radius: 2px;
+      border: 2.5px solid var(--brand);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.65);
+      border-radius: 3px;
     }
-    .crop-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
-    .crop-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
-    .crop-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
-    .crop-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .crop-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+    .crop-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+    .crop-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+    .crop-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
 
     /* Transform Box, Selection Marquee & Center Snap Guides */
     .transform-box {
       position: absolute;
-      border: 1.5px solid var(--brand);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.55);
       pointer-events: none;
       display: none;
     }
     .transform-box.active { display: block; }
     .transform-handle {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       background: #fff;
-      border: 2px solid var(--brand);
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.7);
       border-radius: 2px;
       pointer-events: auto;
     }
-    .transform-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
-    .transform-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
-    .transform-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
-    .transform-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .transform-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+    .transform-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+    .transform-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .transform-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
     .transform-rotate-stem {
       position: absolute;
-      top: -22px;
+      top: -24px;
       left: 50%;
-      width: 1.5px;
-      height: 17px;
-      background: var(--brand);
+      width: 2px;
+      height: 18px;
+      background: #38bdf8;
+      box-shadow: 0 0 2px rgba(0,0,0,0.8);
       transform: translateX(-50%);
       pointer-events: none;
     }
     .transform-rotate-handle {
       position: absolute;
-      top: -30px;
+      top: -33px;
       left: 50%;
-      width: 12px;
-      height: 12px;
-      margin-left: -6px;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
       background: #fff;
-      border: 2px solid var(--brand);
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.7);
       border-radius: 50%;
       cursor: grab;
       pointer-events: auto;
@@ -449,8 +458,17 @@
       height: 100%;
       pointer-events: none;
       display: none;
+      filter: drop-shadow(0 0 1px rgba(0,0,0,0.95));
     }
     #selection-svg.active { display: block; }
+
+    #selection-mask-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    #selection-mask-canvas.active { display: block; }
 
     #distort-svg {
       position: absolute;
@@ -461,12 +479,13 @@
       pointer-events: none;
       display: none;
       z-index: 8;
+      filter: drop-shadow(0 0 1.5px rgba(0,0,0,0.9));
     }
     #distort-svg.active { display: block; }
     .distort-handle {
       fill: #ffffff;
-      stroke: var(--brand);
-      stroke-width: 2;
+      stroke: #2563eb;
+      stroke-width: 2.5;
       cursor: move;
       pointer-events: all;
     }
@@ -593,17 +612,18 @@
 
     .selection-box {
       position: absolute;
-      border: 1.5px dashed #fff;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75) inset;
-      background: rgba(59, 130, 246, 0.08);
+      border: 2px dashed #ffffff;
+      outline: 1.5px solid rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65);
+      background: rgba(59, 130, 246, 0.12);
       pointer-events: none;
       display: none;
     }
     .selection-box.active { display: block; }
     .selection-box.ellipse { border-radius: 50%; }
     .selection-box.inverted {
-      border-color: var(--accent);
-      background: rgba(6, 182, 212, 0.08);
+      border-color: #38bdf8;
+      background: rgba(6, 182, 212, 0.12);
     }
 
     .grid-overlay {
@@ -613,11 +633,64 @@
       display: none;
       z-index: 4;
       background-image:
-        linear-gradient(to right, rgba(59, 130, 246, 0.25) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(59, 130, 246, 0.25) 1px, transparent 1px);
+        linear-gradient(to right, rgba(56, 189, 248, 0.38) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.38) 1px, transparent 1px);
       background-size: 50px 50px;
     }
     .grid-overlay.active { display: block; }
+
+    #ruler-top, #ruler-left, #ruler-corner {
+      position: absolute;
+      background: var(--surface-2);
+      border-color: var(--border);
+      z-index: 12;
+      display: none;
+    }
+    #ruler-corner {
+      top: 0; left: 0; width: 20px; height: 20px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 9px;
+      color: var(--muted);
+      place-items: center;
+    }
+    #ruler-top {
+      top: 0; left: 20px; right: 0; height: 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: s-resize;
+    }
+    #ruler-left {
+      top: 20px; left: 0; bottom: 0; width: 20px;
+      border-right: 1px solid var(--border);
+      cursor: e-resize;
+    }
+    .rulers-on #ruler-top, .rulers-on #ruler-left { display: block; }
+    .rulers-on #ruler-corner { display: grid; }
+
+    #guides-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .custom-guide {
+      position: absolute;
+      background: #00e5ff;
+      box-shadow: 0 0 2px rgba(0,0,0,0.85);
+      pointer-events: auto;
+    }
+    .custom-guide.x { top: 0; bottom: 0; width: 1.5px; cursor: ew-resize; }
+    .custom-guide.y { left: 0; right: 0; height: 1.5px; cursor: ns-resize; }
+
+    #histogram-canvas {
+      width: 100%;
+      height: 72px;
+      display: block;
+      background: #14161a;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
 
     .snap-guide-x, .snap-guide-y {
       position: absolute;
@@ -1080,6 +1153,7 @@
         <button class="btn btn-icon" id="btn-zoom-in" title="ซูมเข้า">+</button>
         <button class="btn" id="btn-fit" title="พอดีหน้าจอ">Fit</button>
         <button class="btn hide-sm" id="btn-grid" title="เปิด/ปิดเส้นตาราง Grid">Grid</button>
+        <button class="btn hide-sm" id="btn-rulers" title="เปิด/ปิดไม้บรรทัดและลากเส้นไกด์">Rulers</button>
 
         <div class="divider-v hide-sm"></div>
 
@@ -1146,6 +1220,9 @@
         <button class="tool-btn" data-tool="shape" title="วาดรูปทรง (U)">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="15.5" cy="15.5" r="5.5"/></svg>
         </button>
+        <button class="tool-btn" data-tool="pen" title="ปากกาดัดเส้นโค้ง Pen Tool (P)">
+          <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        </button>
         <button class="tool-btn" data-tool="eyedropper" title="ดูดสีจากภาพ (I)">
           <svg viewBox="0 0 24 24"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>
         </button>
@@ -1156,10 +1233,15 @@
 
       <!-- Center Viewport -->
       <main class="viewport" id="viewport">
+        <div id="ruler-corner" title="คลิกเพื่อล้างเส้นไกด์ทั้งหมด">px</div>
+        <canvas id="ruler-top"></canvas>
+        <canvas id="ruler-left"></canvas>
         <div class="canvas-stage" id="canvas-stage" style="display:none;">
           <canvas id="main-canvas"></canvas>
           <canvas id="preview-canvas"></canvas>
+          <canvas id="selection-mask-canvas"></canvas>
           <div class="grid-overlay" id="grid-overlay"></div>
+          <div id="guides-layer"></div>
           <div class="snap-guide-x" id="snap-guide-x"></div>
           <div class="snap-guide-y" id="snap-guide-y"></div>
           <div class="selection-box" id="selection-box"></div>
@@ -1220,6 +1302,10 @@
           <div class="adjust-target-bar">
             <button class="adjust-target-btn active" id="adj-target-global">ทั้งภาพ (Global)</button>
             <button class="adjust-target-btn" id="adj-target-layer">เฉพาะเลเยอร์ที่เลือก</button>
+          </div>
+          <div>
+            <div class="section-title"><span>ฮิสโทแกรม (Histogram)</span></div>
+            <canvas id="histogram-canvas" width="220" height="72"></canvas>
           </div>
           <div>
             <div class="section-title">
@@ -1300,6 +1386,22 @@
               <div class="effect-inputs">
                 <input type="range" id="fx-stroke-opacity" min="0" max="100" value="100" title="ความชัดเส้นขอบ (%)" style="width:68px;">
                 <input type="number" class="num-input" id="fx-stroke-opacity-num" min="0" max="100" value="100" style="width:42px;" title="ความชัดเส้นขอบ (%)"><span class="num-unit">%</span>
+              </div>
+            </div>
+            <div class="effect-row">
+              <label><input type="checkbox" id="fx-glow-on"> แสงเรือง (Glow)</label>
+              <div class="effect-inputs">
+                <input type="color" id="fx-glow-color" value="#38bdf8" title="สีแสงเรือง">
+                <input type="range" id="fx-glow-blur" min="1" max="40" value="16" title="ความฟุ้งแสงเรือง" style="width:52px;">
+                <input type="number" class="num-input" id="fx-glow-blur-num" min="1" max="40" value="16" style="width:42px;" title="ความฟุ้งแสงเรือง (px)">
+              </div>
+            </div>
+            <div class="effect-row">
+              <label><input type="checkbox" id="fx-grad-on"> ทับไล่สี (Grad)</label>
+              <div class="effect-inputs">
+                <input type="color" id="fx-grad-c1" value="#3b82f6" title="สีไล่เฉด 1">
+                <input type="color" id="fx-grad-c2" value="#ec4899" title="สีไล่เฉด 2">
+                <input type="range" id="fx-grad-op" min="10" max="100" value="100" title="ความชัดไล่สี (%)" style="width:48px;">
               </div>
             </div>
           </div>
@@ -1417,6 +1519,16 @@
         <label>ข้อความ</label>
         <textarea id="text-input-val" rows="4" placeholder="พิมพ์ข้อความที่นี่... (กด Enter เพื่อขึ้นบรรทัดใหม่)"></textarea>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group" style="margin:0;">
+          <label>สีข้อความ</label>
+          <input type="color" id="text-modal-color" value="#ffffff" style="width:100%;height:34px;padding:2px;">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>ขนาด (px)</label>
+          <input type="number" id="text-modal-size" min="10" max="300" value="54">
+        </div>
+      </div>
       <div class="modal-footer">
         <button class="btn" id="text-cancel">ยกเลิก</button>
         <button class="btn btn-primary" id="text-confirm">ตกลง</button>
@@ -1474,6 +1586,10 @@
         panX: 0,
         panY: 0,
         showGrid: false,
+        showRulers: false,
+        guides: [],
+        selectionFeather: 0,
+        penNodes: [],
         isSpaceDown: false,
         isComparing: false,
         activeTool: 'move',
@@ -1487,10 +1603,11 @@
           clone: { size: 28, opacity: 1, hardness: 80 },
           retouch: { mode: 'blur', size: 28, strength: 50 },
           gradient: { kind: 'linear', color1: '#3b82f6', color2: '#ec4899', opacity: 1 },
-          text: { font: 'sans-serif', size: 54, color: '#ffffff', bold: true, italic: false, align: 'left' },
+          text: { font: 'Kanit, sans-serif', size: 54, color: '#ffffff', bold: true, italic: false, align: 'left', letterSpacing: 0, lineHeight: 1.25, curve: 0, bgOn: false, bgColor: '#000000', bgRadius: 12 },
           shape: { kind: 'rect', fill: '#3b82f6', stroke: '#ffffff', strokeWidth: 3, filled: true },
+          pen: { strokeColor: '#3b82f6', strokeWidth: 3, fillColor: '#3b82f6', filled: false },
           fill: { color: '#3b82f6', tolerance: 32 },
-          removebg: { tolerance: 35, contiguous: true, feather: 10 },
+          removebg: { mode: 'erase', tolerance: 35, contiguous: true, feather: 10 },
           crop: { ratio: 'free' }
         },
         selection: null,
@@ -1508,6 +1625,7 @@
           brightness: 100,
           contrast: 100,
           saturate: 100,
+          vibrance: 0,
           temperature: 0,
           highlights: 0,
           shadows: 0,
@@ -1525,6 +1643,7 @@
         { key: 'brightness', label: 'ความสว่าง (Brightness)', min: 20, max: 200, unit: '%' },
         { key: 'contrast', label: 'ความคมชัด (Contrast)', min: 20, max: 200, unit: '%' },
         { key: 'saturate', label: 'ความสดสี (Saturation)', min: 0, max: 200, unit: '%' },
+        { key: 'vibrance', label: 'สีธรรมชาติ (Vibrance)', min: -100, max: 100, unit: '' },
         { key: 'temperature', label: 'อุณหภูมิสี (Temp)', min: -100, max: 100, unit: '' },
         { key: 'highlights', label: 'ไฮไลต์ (Highlights)', min: -100, max: 100, unit: '' },
         { key: 'shadows', label: 'เงามืด (Shadows)', min: -100, max: 100, unit: '' },
@@ -1564,6 +1683,12 @@
       const selectionBox = $('selection-box');
       const selectionSvg = $('selection-svg');
       const selectionPoly = $('selection-poly');
+      const selectionMaskCanvas = $('selection-mask-canvas');
+      const selectionMaskCtx = selectionMaskCanvas.getContext('2d');
+      const guidesLayer = $('guides-layer');
+      const rulerTop = $('ruler-top');
+      const rulerLeft = $('ruler-left');
+      const histogramCanvas = $('histogram-canvas');
       const distortSvg = $('distort-svg');
       const distortPoly = $('distort-poly');
       const snapGuideX = $('snap-guide-x');
@@ -1587,7 +1712,12 @@
       }
 
       function defaultEffects() {
-        return { shadowOn: false, shadowColor: '#000000', shadowBlur: 12, strokeOn: false, strokeColor: '#ffffff', strokeWidth: 4, strokeOpacity: 1 };
+        return {
+          shadowOn: false, shadowColor: '#000000', shadowBlur: 12,
+          strokeOn: false, strokeColor: '#ffffff', strokeWidth: 4, strokeOpacity: 1,
+          glowOn: false, glowColor: '#38bdf8', glowBlur: 16,
+          gradOn: false, gradColor1: '#3b82f6', gradColor2: '#ec4899', gradOpacity: 1
+        };
       }
 
       function createBlankLayer(name, w = state.docWidth, h = state.docHeight, fill = null) {
@@ -1784,11 +1914,14 @@
         mainCanvas.height = state.docHeight;
         previewCanvas.width = state.docWidth;
         previewCanvas.height = state.docHeight;
+        selectionMaskCanvas.width = state.docWidth;
+        selectionMaskCanvas.height = state.docHeight;
         compositeCanvas.width = state.docWidth;
         compositeCanvas.height = state.docHeight;
         stage.style.width = state.docWidth + 'px';
         stage.style.height = state.docHeight + 'px';
         updateStatus();
+        drawRulers();
       }
 
       function fitToScreen() {
@@ -1806,6 +1939,7 @@
       function applyViewportTransform() {
         stage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
         $('zoom-label').textContent = Math.round(state.zoom * 100) + '%';
+        drawRulers();
       }
 
       // ---------- Rendering ----------
@@ -1855,13 +1989,14 @@
       }
 
       function hasProAdj(adj, includeCurve = false) {
-        return (adj && (adj.temperature !== 0 || adj.highlights !== 0 || adj.shadows !== 0 || adj.sharpen > 0)) || (includeCurve && !isDefaultCurve());
+        return (adj && (adj.vibrance !== 0 || adj.temperature !== 0 || adj.highlights !== 0 || adj.shadows !== 0 || adj.sharpen > 0)) || (includeCurve && !isDefaultCurve());
       }
 
       function applyProPixelAdjustments(ctx, w, h, adj, includeCurve = false) {
         if (!hasProAdj(adj, includeCurve) || w <= 0 || h <= 0) return;
         const img = ctx.getImageData(0, 0, w, h);
         const d = img.data;
+        const vib = (adj.vibrance || 0) / 100;
         const temp = (adj.temperature || 0) * 0.6;
         const hi = (adj.highlights || 0) * 0.65;
         const sh = (adj.shadows || 0) * 0.65;
@@ -1869,12 +2004,20 @@
         const useCurve = includeCurve && !isDefaultCurve();
         const lut = useCurve ? buildCurveLUT() : null;
 
-        if (temp !== 0 || hi !== 0 || sh !== 0 || useCurve) {
+        if (vib !== 0 || temp !== 0 || hi !== 0 || sh !== 0 || useCurve) {
           for (let i = 0; i < d.length; i += 4) {
             if (d[i + 3] === 0) continue;
             let r = d[i], g = d[i + 1], b = d[i + 2];
             if (useCurve) {
               r = lut[r]; g = lut[g]; b = lut[b];
+            }
+            if (vib !== 0) {
+              const mx = Math.max(r, g, b);
+              const avg = (r + g + b) / 3;
+              const amt = ((Math.abs(mx - avg) * 2 / 255) * -vib) + vib;
+              r += (mx - r) * -amt * 0.5;
+              g += (mx - g) * -amt * 0.5;
+              b += (mx - b) * -amt * 0.5;
             }
             if (temp !== 0) {
               r += temp;
@@ -2024,6 +2167,17 @@
           ctx.shadowOffsetY = Math.round(fx.shadowBlur * 0.25);
         }
 
+        if (fx.glowOn && fx.glowBlur > 0) {
+          ctx.save();
+          ctx.shadowColor = fx.glowColor;
+          ctx.shadowBlur = fx.glowBlur;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+          if (isDistorting) drawWarpedMesh(ctx, srcCanvas, state.distort.corners, 14);
+          else ctx.drawImage(srcCanvas, layer.x, layer.y);
+          ctx.restore();
+        }
+
         if (fx.strokeOn && fx.strokeWidth > 0) {
           const sw = fx.strokeWidth;
           strokeTempCanvas.width = cw + sw * 2;
@@ -2098,6 +2252,25 @@
         }
       }
 
+      let renderRaf = 0;
+      function scheduleRender() {
+        if (renderRaf) return;
+        renderRaf = requestAnimationFrame(() => {
+          renderRaf = 0;
+          render();
+        });
+      }
+
+      const histTmpCanvas = document.createElement('canvas');
+      histTmpCanvas.width = 128;
+      histTmpCanvas.height = 128;
+      const histTmpCtx = histTmpCanvas.getContext('2d', { willReadFrequently: true });
+      let histTimer = 0;
+      function scheduleHistogram() {
+        clearTimeout(histTimer);
+        histTimer = setTimeout(drawHistogram, 90);
+      }
+
       function render() {
         if (!state.hasDoc) return;
         compositeCtx.clearRect(0, 0, state.docWidth, state.docHeight);
@@ -2129,6 +2302,120 @@
         }
 
         updateTransformBox();
+        scheduleHistogram();
+      }
+
+      function drawHistogram() {
+        if (!histogramCanvas || !state.hasDoc) return;
+        const ctx = histogramCanvas.getContext('2d');
+        const w = histogramCanvas.width;
+        const h = histogramCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        histTmpCtx.clearRect(0, 0, 128, 128);
+        histTmpCtx.drawImage(mainCanvas, 0, 0, 128, 128);
+        const img = histTmpCtx.getImageData(0, 0, 128, 128).data;
+        const rBins = new Uint32Array(64);
+        const gBins = new Uint32Array(64);
+        const bBins = new Uint32Array(64);
+        const lBins = new Uint32Array(64);
+        for (let i = 0; i < img.length; i += 4) {
+          if (img[i + 3] === 0) continue;
+          const r = img[i], g = img[i + 1], b = img[i + 2];
+          rBins[r >> 2]++;
+          gBins[g >> 2]++;
+          bBins[b >> 2]++;
+          lBins[Math.round(0.299 * r + 0.587 * g + 0.114 * b) >> 2]++;
+        }
+        let maxVal = 1;
+        for (let i = 0; i < 64; i++) {
+          if (lBins[i] > maxVal) maxVal = lBins[i];
+        }
+        const bw = w / 64;
+        const drawChannel = (bins, color) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let i = 0; i < 64; i++) {
+            const bh = Math.min(1, bins[i] / maxVal) * (h - 4);
+            ctx.lineTo((i + 0.5) * bw, h - bh);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawChannel(rBins, 'rgba(239, 68, 68, 0.35)');
+        drawChannel(gBins, 'rgba(34, 197, 94, 0.35)');
+        drawChannel(bBins, 'rgba(59, 130, 246, 0.35)');
+        drawChannel(lBins, 'rgba(241, 245, 249, 0.45)');
+      }
+
+      function drawRulers() {
+        if (!state.showRulers || !state.hasDoc) return;
+        const tw = rulerTop.clientWidth || viewport.clientWidth - 20;
+        const lh = rulerLeft.clientHeight || viewport.clientHeight - 20;
+        rulerTop.width = tw; rulerTop.height = 20;
+        rulerLeft.width = 20; rulerLeft.height = lh;
+        const stageRect = stage.getBoundingClientRect();
+        const vpRect = viewport.getBoundingClientRect();
+        const ox = stageRect.left - (vpRect.left + 20);
+        const oy = stageRect.top - (vpRect.top + 20);
+        const step = state.zoom >= 1.5 ? 50 : state.zoom >= 0.5 ? 100 : 200;
+
+        const tCtx = rulerTop.getContext('2d');
+        tCtx.clearRect(0, 0, tw, 20);
+        tCtx.strokeStyle = '#94a3b8';
+        tCtx.fillStyle = '#94a3b8';
+        tCtx.font = '9px sans-serif';
+        for (let px = 0; px <= state.docWidth; px += step) {
+          const sx = Math.round(ox + px * state.zoom);
+          if (sx < 0 || sx > tw) continue;
+          tCtx.beginPath(); tCtx.moveTo(sx + 0.5, 10); tCtx.lineTo(sx + 0.5, 20); tCtx.stroke();
+          tCtx.fillText(String(px), sx + 2, 9);
+        }
+
+        const lCtx = rulerLeft.getContext('2d');
+        lCtx.clearRect(0, 0, 20, lh);
+        lCtx.strokeStyle = '#94a3b8';
+        lCtx.fillStyle = '#94a3b8';
+        lCtx.font = '9px sans-serif';
+        for (let py = 0; py <= state.docHeight; py += step) {
+          const sy = Math.round(oy + py * state.zoom);
+          if (sy < 0 || sy > lh) continue;
+          lCtx.beginPath(); lCtx.moveTo(10, sy + 0.5); lCtx.lineTo(20, sy + 0.5); lCtx.stroke();
+          lCtx.save(); lCtx.translate(9, sy + 2); lCtx.rotate(-Math.PI / 2); lCtx.fillText(String(py), 0, 0); lCtx.restore();
+        }
+      }
+
+      function renderGuides() {
+        guidesLayer.innerHTML = '';
+        state.guides.forEach((g, idx) => {
+          const el = document.createElement('div');
+          el.className = 'custom-guide ' + g.axis;
+          if (g.axis === 'x') el.style.left = g.pos + 'px';
+          else el.style.top = g.pos + 'px';
+          el.title = `${g.axis.toUpperCase()}: ${g.pos}px (ลากออกนอกขอบเพื่อลบ)`;
+          el.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            el.setPointerCapture(e.pointerId);
+            const onMove = (ev) => {
+              const pt = getCanvasPoint(ev);
+              g.pos = Math.round(g.axis === 'x' ? pt.x : pt.y);
+              if (g.axis === 'x') el.style.left = g.pos + 'px';
+              else el.style.top = g.pos + 'px';
+            };
+            const onUp = () => {
+              el.removeEventListener('pointermove', onMove);
+              el.removeEventListener('pointerup', onUp);
+              if (g.pos < 0 || (g.axis === 'x' ? g.pos > state.docWidth : g.pos > state.docHeight)) {
+                state.guides.splice(idx, 1);
+                renderGuides();
+              }
+            };
+            el.addEventListener('pointermove', onMove);
+            el.addEventListener('pointerup', onUp);
+          });
+          guidesLayer.appendChild(el);
+        });
       }
 
       // ---------- Adjustments UI ----------
@@ -2458,6 +2745,7 @@
         gradient: 'ไล่เฉดสี Gradient (K)',
         text: 'ข้อความ (Text)',
         shape: 'รูปทรง (Shape)',
+        pen: 'ปากกาดัดเส้นโค้ง Pen Tool (P)',
         eyedropper: 'ดูดสี (Eyedropper)',
         hand: 'เลื่อนดูภาพ (Hand / Spacebar)'
       };
@@ -2482,7 +2770,7 @@
             ? `<button class="btn btn-primary" id="opt-distort-apply">ใช้การบิดมุม</button><button class="btn" id="opt-distort-cancel">ยกเลิก</button>`
             : `<button class="btn" id="opt-distort-start" ${dis} title="ดึงมุมทั้ง 4 ด้านแยกอิสระ (Skew / Perspective)">บิดมุมอิสระ</button>`;
           const editTxtBtn = active && active.type === 'text' && !active.locked
-            ? `<button class="btn btn-primary" id="opt-edit-text">แก้ไขข้อความ</button>`
+            ? `<div class="divider-v"></div><div class="option-item"><label>สีข้อความ</label><input type="color" id="opt-mv-t-color" value="${active.textProps?.color || '#ffffff'}"></div><div class="option-item"><label>ขนาด</label><input type="number" class="num-input" id="opt-mv-t-size" min="10" max="300" value="${active.textProps?.size || 54}" style="width:50px;"></div><button class="btn" id="opt-mv-t-style" title="เปิดแถบปรับแต่งข้อความทั้งหมด">สไตล์ข้อความ</button><button class="btn btn-primary" id="opt-edit-text">แก้ไขข้อความ</button>`
             : '';
           html = `
             <div class="option-item"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="opt-auto-select" ${autoSel?'checked':''}> Auto-Select</label></div>
@@ -2614,13 +2902,23 @@
             <div class="option-item"><label>ความทึบ</label><input type="range" id="opt-gr-op" min="5" max="100" value="${Math.round(gr.opacity*100)}"><input type="number" class="num-input" id="opt-gr-op-num" min="5" max="100" value="${Math.round(gr.opacity*100)}"><span class="num-unit">%</span></div>
           `;
         } else if (t === 'text') {
-          const tx = state.toolSettings.text;
+          const active = getActiveLayer();
+          const tx = (active && active.type === 'text' && active.textProps && !active.locked) ? active.textProps : state.toolSettings.text;
+          const ls = tx.letterSpacing || 0;
+          const lh = tx.lineHeight || 1.25;
+          const cv = tx.curve || 0;
+          const bgOn = !!tx.bgOn;
+          const bgC = tx.bgColor || '#000000';
+          const bgR = tx.bgRadius !== undefined ? tx.bgRadius : 12;
           html = `
-            <div class="option-item"><span style="color:var(--muted)">คลิกบนภาพเพื่อวางข้อความ</span></div>
             <div class="option-item"><label>สี</label><input type="color" id="opt-t-color" value="${tx.color}"></div>
-            <div class="option-item"><label>ขนาด</label><input type="number" id="opt-t-size" min="10" max="300" value="${tx.size}" style="width:64px;"></div>
+            <div class="option-item"><label>ขนาด</label><input type="number" id="opt-t-size" min="10" max="300" value="${tx.size}" style="width:56px;"></div>
             <div class="option-item">
               <select id="opt-t-font">
+                <option value="Kanit, sans-serif" ${tx.font.includes('Kanit')?'selected':''}>Kanit (ไทย)</option>
+                <option value="Prompt, sans-serif" ${tx.font.includes('Prompt')?'selected':''}>Prompt (ไทย)</option>
+                <option value="'Noto Sans Thai', sans-serif" ${tx.font.includes('Noto Sans Thai')?'selected':''}>Noto Sans Thai</option>
+                <option value="'Chakra Petch', sans-serif" ${tx.font.includes('Chakra Petch')?'selected':''}>Chakra Petch (ไทย)</option>
                 <option value="sans-serif" ${tx.font==='sans-serif'?'selected':''}>Sans-serif</option>
                 <option value="serif" ${tx.font==='serif'?'selected':''}>Serif</option>
                 <option value="monospace" ${tx.font==='monospace'?'selected':''}>Monospace</option>
@@ -2628,12 +2926,15 @@
             </div>
             <button class="btn ${tx.bold?'btn-active':''}" id="opt-t-bold"><b>B</b></button>
             <button class="btn ${tx.italic?'btn-active':''}" id="opt-t-italic"><i>I</i></button>
-            <div class="divider-v"></div>
             <div class="option-item" style="gap:3px;">
               <button class="btn ${tx.align==='left'?'btn-active':''}" id="opt-t-al-l" title="ชิดซ้าย">ซ้าย</button>
               <button class="btn ${tx.align==='center'?'btn-active':''}" id="opt-t-al-c" title="กึ่งกลาง">กลาง</button>
               <button class="btn ${tx.align==='right'?'btn-active':''}" id="opt-t-al-r" title="ชิดขวา">ขวา</button>
             </div>
+            <div class="option-item"><label>ช่องไฟ</label><input type="number" class="num-input" id="opt-t-ls" min="-5" max="40" value="${ls}" style="width:44px;"></div>
+            <div class="option-item"><label>บรรทัด</label><input type="number" class="num-input" id="opt-t-lh" min="0.8" max="2.5" step="0.05" value="${lh}" style="width:48px;"></div>
+            <div class="option-item"><label>โค้ง</label><input type="range" id="opt-t-curve" min="-100" max="100" value="${cv}" style="width:60px;"><input type="number" class="num-input" id="opt-t-curve-num" min="-100" max="100" value="${cv}" style="width:44px;"></div>
+            <div class="option-item"><label style="display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="opt-t-bgon" ${bgOn?'checked':''}> พื้นหลัง</label><input type="color" id="opt-t-bgc" value="${bgC}" title="สีพื้นหลัง"><input type="number" class="num-input" id="opt-t-bgr" min="0" max="60" value="${bgR}" style="width:42px;" title="ความมนของมุม"></div>
           `;
         } else if (t === 'shape') {
           const sh = state.toolSettings.shape;
@@ -2758,6 +3059,38 @@
           if ($('opt-edit-text')) {
             $('opt-edit-text').onclick = () => openEditTextModal(getActiveLayer());
           }
+          if ($('opt-mv-t-color')) {
+            $('opt-mv-t-color').oninput = (e) => {
+              const l = getActiveLayer();
+              if (!l || l.type !== 'text' || !l.textProps || l.locked) return;
+              l.textProps.color = e.target.value;
+              state.toolSettings.text.color = e.target.value;
+              renderTextLayer(l);
+              render();
+            };
+            $('opt-mv-t-color').onchange = () => {
+              renderLayersUI();
+              if (state.hasDoc) pushHistory('เปลี่ยนสีข้อความ');
+            };
+          }
+          if ($('opt-mv-t-size')) {
+            $('opt-mv-t-size').oninput = (e) => {
+              const l = getActiveLayer();
+              if (!l || l.type !== 'text' || !l.textProps || l.locked) return;
+              const sz = Math.max(10, Math.min(300, Number(e.target.value) || 10));
+              l.textProps.size = sz;
+              state.toolSettings.text.size = sz;
+              renderTextLayer(l);
+              render();
+            };
+            $('opt-mv-t-size').onchange = () => {
+              renderLayersUI();
+              if (state.hasDoc) pushHistory('เปลี่ยนขนาดข้อความ');
+            };
+          }
+          if ($('opt-mv-t-style')) {
+            $('opt-mv-t-style').onclick = () => selectTool('text');
+          }
         } else if (t === 'marquee') {
           $('opt-m-kind').onchange = (e) => {
             state.toolSettings.marquee.kind = e.target.value;
@@ -2810,14 +3143,46 @@
           $('opt-f-color').oninput = (e) => state.toolSettings.fill.color = e.target.value;
           bindRangeAndNum('opt-f-tol', 'opt-f-tol-num', 0, 120, (v) => state.toolSettings.fill.tolerance = v);
         } else if (t === 'text') {
-          $('opt-t-color').oninput = (e) => state.toolSettings.text.color = e.target.value;
-          $('opt-t-size').onchange = (e) => state.toolSettings.text.size = Math.max(10, +e.target.value);
-          $('opt-t-font').onchange = (e) => state.toolSettings.text.font = e.target.value;
-          $('opt-t-bold').onclick = () => { state.toolSettings.text.bold = !state.toolSettings.text.bold; renderOptionsBar(); };
-          $('opt-t-italic').onclick = () => { state.toolSettings.text.italic = !state.toolSettings.text.italic; renderOptionsBar(); };
-          $('opt-t-al-l').onclick = () => { state.toolSettings.text.align = 'left'; renderOptionsBar(); };
-          $('opt-t-al-c').onclick = () => { state.toolSettings.text.align = 'center'; renderOptionsBar(); };
-          $('opt-t-al-r').onclick = () => { state.toolSettings.text.align = 'right'; renderOptionsBar(); };
+          const updateTextProp = (patch, commit = true, rerenderBar = false) => {
+            Object.assign(state.toolSettings.text, patch);
+            const l = getActiveLayer();
+            if (l && l.type === 'text' && l.textProps && !l.locked) {
+              Object.assign(l.textProps, patch);
+              renderTextLayer(l);
+              renderLayersUI();
+              render();
+              if (commit) pushHistory('ปรับแต่งข้อความ');
+            }
+            if (rerenderBar) renderOptionsBar();
+          };
+          $('opt-t-color').oninput = (e) => updateTextProp({ color: e.target.value }, false);
+          $('opt-t-color').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับสีข้อความ'); };
+          $('opt-t-size').oninput = (e) => updateTextProp({ size: Math.max(10, Number(e.target.value) || 10) }, false);
+          $('opt-t-size').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับขนาดข้อความ'); };
+          $('opt-t-font').onchange = (e) => updateTextProp({ font: e.target.value }, true);
+          $('opt-t-bold').onclick = () => {
+            const cur = (getActiveLayer()?.type === 'text' && getActiveLayer()?.textProps) ? getActiveLayer().textProps.bold : state.toolSettings.text.bold;
+            updateTextProp({ bold: !cur }, true, true);
+          };
+          $('opt-t-italic').onclick = () => {
+            const cur = (getActiveLayer()?.type === 'text' && getActiveLayer()?.textProps) ? getActiveLayer().textProps.italic : state.toolSettings.text.italic;
+            updateTextProp({ italic: !cur }, true, true);
+          };
+          $('opt-t-al-l').onclick = () => updateTextProp({ align: 'left' }, true, true);
+          $('opt-t-al-c').onclick = () => updateTextProp({ align: 'center' }, true, true);
+          $('opt-t-al-r').onclick = () => updateTextProp({ align: 'right' }, true, true);
+          $('opt-t-ls').oninput = (e) => updateTextProp({ letterSpacing: Number(e.target.value) || 0 }, false);
+          $('opt-t-ls').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับช่องไฟข้อความ'); };
+          $('opt-t-lh').oninput = (e) => updateTextProp({ lineHeight: Math.max(0.8, Number(e.target.value) || 1.25) }, false);
+          $('opt-t-lh').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับระยะห่างบรรทัด'); };
+          bindRangeAndNum('opt-t-curve', 'opt-t-curve-num', -100, 100, (v) => updateTextProp({ curve: v }, false));
+          $('opt-t-curve').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับข้อความโค้ง'); };
+          $('opt-t-curve-num').addEventListener('change', () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับข้อความโค้ง'); });
+          $('opt-t-bgon').onchange = (e) => updateTextProp({ bgOn: e.target.checked }, true);
+          $('opt-t-bgc').oninput = (e) => updateTextProp({ bgColor: e.target.value }, false);
+          $('opt-t-bgc').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับสีพื้นหลังข้อความ'); };
+          $('opt-t-bgr').oninput = (e) => updateTextProp({ bgRadius: Math.max(0, Number(e.target.value) || 0) }, false);
+          $('opt-t-bgr').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับมุมพื้นหลังข้อความ'); };
         } else if (t === 'shape') {
           $('opt-s-kind').onchange = (e) => state.toolSettings.shape.kind = e.target.value;
           $('opt-s-fill').oninput = (e) => state.toolSettings.shape.fill = e.target.value;
@@ -3403,6 +3768,43 @@
       }
 
       // ---------- Editable Text Layer Helpers ----------
+      function measureLineWithSpacing(ctx, text, spacing) {
+        if (!spacing) return ctx.measureText(text).width;
+        const chars = Array.from(text);
+        let w = 0;
+        chars.forEach((ch, idx) => {
+          w += ctx.measureText(ch).width + (idx < chars.length - 1 ? spacing : 0);
+        });
+        return w;
+      }
+
+      function drawLineWithSpacing(ctx, text, x, y, align, spacing) {
+        if (!spacing) {
+          ctx.textAlign = align;
+          ctx.fillText(text, x, y);
+          return;
+        }
+        const chars = Array.from(text);
+        const totalW = measureLineWithSpacing(ctx, text, spacing);
+        let cx = align === 'center' ? x - totalW / 2 : align === 'right' ? x - totalW : x;
+        ctx.textAlign = 'left';
+        chars.forEach((ch) => {
+          ctx.fillText(ch, cx, y);
+          cx += ctx.measureText(ch).width + spacing;
+        });
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
       function renderTextLayer(layer) {
         const tp = layer.textProps;
         if (!tp) return;
@@ -3410,25 +3812,80 @@
         const fontStr = `${tp.italic ? 'italic ' : ''}${tp.bold ? 'bold ' : ''}${tp.size}px ${tp.font}`;
         ctx.font = fontStr;
         const lines = tp.text.split('\n');
-        const pad = Math.max(8, Math.round(tp.size * 0.2));
-        const lineH = Math.ceil(tp.size * 1.25);
+        const spacing = tp.letterSpacing || 0;
+        const lhRatio = tp.lineHeight || 1.25;
+        const pad = Math.max(12, Math.round(tp.size * 0.3));
+        const lineH = Math.ceil(tp.size * lhRatio);
         let maxW = 20;
         for (const line of lines) {
-          maxW = Math.max(maxW, Math.ceil(ctx.measureText(line).width));
+          maxW = Math.max(maxW, Math.ceil(measureLineWithSpacing(ctx, line, spacing)));
         }
+
+        const curve = tp.curve || 0;
+        if (curve !== 0) {
+          const arcText = lines.join(' ');
+          const chars = Array.from(arcText);
+          const totalW = Math.max(40, measureLineWithSpacing(ctx, arcText, spacing));
+          const maxAngle = (Math.abs(curve) / 100) * Math.PI * 1.4;
+          const R = Math.max(tp.size * 1.2, totalW / Math.max(0.15, maxAngle));
+          const halfA = totalW / (2 * R);
+          const chordW = Math.ceil(2 * R * Math.sin(Math.min(Math.PI / 2, halfA)) + tp.size * 1.8);
+          const sagitta = Math.ceil(R * (1 - Math.cos(Math.min(Math.PI, halfA))) + tp.size * 1.8);
+          const w = Math.max(40, chordW + pad * 2);
+          const h = Math.max(40, sagitta + pad * 2);
+          layer.canvas.width = w;
+          layer.canvas.height = h;
+          ctx.clearRect(0, 0, w, h);
+          if (tp.bgOn) {
+            ctx.fillStyle = tp.bgColor || '#000000';
+            drawRoundRect(ctx, 2, 2, w - 4, h - 4, tp.bgRadius !== undefined ? tp.bgRadius : 12);
+            ctx.fill();
+          }
+          ctx.font = fontStr;
+          ctx.fillStyle = tp.color;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'center';
+          const cx = w / 2;
+          const sign = curve > 0 ? 1 : -1;
+          const cy = curve > 0 ? pad + tp.size * 0.7 + R : h - pad - tp.size * 0.7 - R;
+          let curLen = 0;
+          chars.forEach((ch, idx) => {
+            const cw = ctx.measureText(ch).width;
+            const mid = curLen + cw / 2;
+            const ang = ((mid - totalW / 2) / R) * sign;
+            ctx.save();
+            if (curve > 0) {
+              ctx.translate(cx + Math.sin(ang) * R, cy - Math.cos(ang) * R);
+              ctx.rotate(ang);
+            } else {
+              ctx.translate(cx - Math.sin(ang) * R, cy + Math.cos(ang) * R);
+              ctx.rotate(-ang);
+            }
+            ctx.fillText(ch, 0, 0);
+            ctx.restore();
+            curLen += cw + (idx < chars.length - 1 ? spacing : 0);
+          });
+          layer.name = 'ข้อความ: ' + lines[0].slice(0, 12);
+          return;
+        }
+
         const w = Math.max(20, maxW + pad * 2);
         const h = Math.max(20, lines.length * lineH + pad * 2);
         layer.canvas.width = w;
         layer.canvas.height = h;
         ctx.clearRect(0, 0, w, h);
+        if (tp.bgOn) {
+          ctx.fillStyle = tp.bgColor || '#000000';
+          drawRoundRect(ctx, 2, 2, w - 4, h - 4, tp.bgRadius !== undefined ? tp.bgRadius : 12);
+          ctx.fill();
+        }
         ctx.font = fontStr;
         ctx.fillStyle = tp.color;
         ctx.textBaseline = 'top';
         const align = tp.align || 'left';
-        ctx.textAlign = align;
         const drawX = align === 'center' ? w / 2 : align === 'right' ? w - pad : pad;
         lines.forEach((line, idx) => {
-          ctx.fillText(line, drawX, pad + idx * lineH);
+          drawLineWithSpacing(ctx, line, drawX, pad + idx * lineH, align, spacing);
         });
         layer.name = 'ข้อความ: ' + lines[0].slice(0, 12);
       }
@@ -3437,6 +3894,8 @@
         if (!layer || layer.type !== 'text' || layer.locked) return;
         state.editingTextLayerId = layer.id;
         $('text-input-val').value = layer.textProps ? layer.textProps.text : '';
+        $('text-modal-color').value = layer.textProps ? layer.textProps.color : state.toolSettings.text.color;
+        $('text-modal-size').value = layer.textProps ? layer.textProps.size : state.toolSettings.text.size;
         $('modal-text').classList.add('open');
         setTimeout(() => $('text-input-val').focus(), 50);
       }
@@ -3486,6 +3945,18 @@
         return null;
       }
 
+      function findTextLayerAtPoint(px, py) {
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const l = state.layers[i];
+          if (!isLayerVisible(l) || l.locked || l.type !== 'text') continue;
+          const loc = toLayerLocal(l, px, py);
+          if (loc.x >= 0 && loc.y >= 0 && loc.x <= l.canvas.width && loc.y <= l.canvas.height) {
+            return l;
+          }
+        }
+        return null;
+      }
+
       let pointerAction = null;
       let pendingTextPos = null;
 
@@ -3510,6 +3981,14 @@
         }
 
         if (tool === 'text') {
+          const hitText = findTextLayerAtPoint(pt.x, pt.y);
+          if (hitText) {
+            state.activeLayerId = hitText.id;
+            renderLayersUI();
+            updateTransformBox();
+            openEditTextModal(hitText);
+            return;
+          }
           state.editingTextLayerId = null;
           pendingTextPos = pt;
           $('text-input-val').value = '';
@@ -3678,18 +4157,13 @@
           return;
         }
         const pt = getCanvasPoint(e);
-        // Find topmost visible text layer under click (or active text layer)
-        for (let i = state.layers.length - 1; i >= 0; i--) {
-          const l = state.layers[i];
-          if (l.visible && l.type === 'text' &&
-              pt.x >= l.x && pt.x <= l.x + l.canvas.width &&
-              pt.y >= l.y && pt.y <= l.y + l.canvas.height) {
-            state.activeLayerId = l.id;
-            renderLayersUI();
-            updateTransformBox();
-            openEditTextModal(l);
-            return;
-          }
+        const hitText = findTextLayerAtPoint(pt.x, pt.y);
+        if (hitText) {
+          state.activeLayerId = hitText.id;
+          renderLayersUI();
+          updateTransformBox();
+          openEditTextModal(hitText);
+          return;
         }
         const active = getActiveLayer();
         if (active && active.type === 'text') openEditTextModal(active);
@@ -4177,6 +4651,14 @@
           state.distort = null;
           render();
         }
+        if (tool !== 'lasso' && state.lassoPoints) {
+          state.lassoPoints = null;
+          previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+        }
+        if (tool !== 'pen' && state.penNodes.length) {
+          state.penNodes = [];
+          previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+        }
         state.activeTool = tool;
         document.querySelectorAll('.tool-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === tool);
@@ -4505,6 +4987,24 @@
         updateActiveLayerEffect({ strokeOpacity: v / 100 }, true);
       });
 
+      $('fx-glow-on').addEventListener('change', (e) => updateActiveLayerEffect({ glowOn: e.target.checked }));
+      $('fx-glow-color').addEventListener('input', (e) => updateActiveLayerEffect({ glowColor: e.target.value }, false));
+      $('fx-glow-color').addEventListener('change', () => { if (state.hasDoc) pushHistory('ปรับแสงเรือง'); });
+      $('fx-glow-blur').addEventListener('input', (e) => {
+        $('fx-glow-blur-num').value = e.target.value;
+        updateActiveLayerEffect({ glowBlur: Number(e.target.value) }, false);
+      });
+      $('fx-glow-blur').addEventListener('change', () => { if (state.hasDoc) pushHistory('ปรับแสงเรือง'); });
+      $('fx-glow-blur-num').addEventListener('input', (e) => {
+        const v = Math.max(1, Math.min(40, Number(e.target.value) || 1));
+        $('fx-glow-blur').value = v;
+        updateActiveLayerEffect({ glowBlur: v }, false);
+      });
+      $('fx-grad-on').addEventListener('change', (e) => updateActiveLayerEffect({ gradOn: e.target.checked }));
+      $('fx-grad-c1').addEventListener('input', (e) => updateActiveLayerEffect({ gradColor1: e.target.value }, false));
+      $('fx-grad-c2').addEventListener('input', (e) => updateActiveLayerEffect({ gradColor2: e.target.value }, false));
+      $('fx-grad-op').addEventListener('input', (e) => updateActiveLayerEffect({ gradOpacity: Number(e.target.value) / 100 }, false));
+
       // Merge Down, Merge Selected & Flatten
       $('btn-merge-down').addEventListener('click', () => {
         const idx = state.layers.findIndex(l => l.id === state.activeLayerId);
@@ -4778,36 +5278,36 @@
       };
       $('text-confirm').onclick = () => {
         const txt = $('text-input-val').value.trim();
+        const modalColor = $('text-modal-color').value;
+        const modalSize = Math.max(10, Math.min(300, Number($('text-modal-size').value) || 54));
+        state.toolSettings.text.color = modalColor;
+        state.toolSettings.text.size = modalSize;
         if (txt && state.editingTextLayerId) {
           const layer = state.layers.find(l => l.id === state.editingTextLayerId);
           if (layer && layer.textProps) {
             layer.textProps.text = txt;
+            layer.textProps.color = modalColor;
+            layer.textProps.size = modalSize;
             renderTextLayer(layer);
             renderLayersUI();
+            renderOptionsBar();
             render();
-            pushHistory();
+            pushHistory('แก้ไขข้อความ');
           }
         } else if (txt && pendingTextPos) {
           const tx = state.toolSettings.text;
           const layer = createBlankLayer('ข้อความ: ' + txt.slice(0, 12), 20, 20);
           layer.type = 'text';
-          layer.textProps = {
-            text: txt,
-            font: tx.font,
-            size: tx.size,
-            color: tx.color,
-            bold: tx.bold,
-            italic: tx.italic,
-            align: tx.align
-          };
+          layer.textProps = { ...tx, text: txt };
           layer.x = Math.round(pendingTextPos.x);
           layer.y = Math.round(pendingTextPos.y);
           renderTextLayer(layer);
           state.layers.push(layer);
           state.activeLayerId = layer.id;
+          selectTool('move');
           renderLayersUI();
           render();
-          pushHistory();
+          pushHistory('เพิ่มข้อความ');
         }
         $('modal-text').classList.remove('open');
         pendingTextPos = null;
@@ -4858,6 +5358,44 @@
         $('grid-overlay').classList.toggle('active', state.showGrid);
         $('btn-grid').classList.toggle('btn-active', state.showGrid);
       };
+      $('btn-rulers').onclick = () => {
+        state.showRulers = !state.showRulers;
+        viewport.classList.toggle('rulers-on', state.showRulers);
+        $('btn-rulers').classList.toggle('btn-active', state.showRulers);
+        drawRulers();
+      };
+      $('ruler-corner').onclick = () => {
+        state.guides = [];
+        renderGuides();
+      };
+      function bindRulerCreate(rulerEl, axis) {
+        rulerEl.addEventListener('pointerdown', (e) => {
+          if (!state.hasDoc) return;
+          e.preventDefault();
+          const pt0 = getCanvasPoint(e);
+          const g = { axis, pos: Math.round(axis === 'x' ? pt0.x : pt0.y) };
+          state.guides.push(g);
+          renderGuides();
+          rulerEl.setPointerCapture(e.pointerId);
+          const onMove = (ev) => {
+            const pt = getCanvasPoint(ev);
+            g.pos = Math.round(axis === 'x' ? pt.x : pt.y);
+            renderGuides();
+          };
+          const onUp = () => {
+            rulerEl.removeEventListener('pointermove', onMove);
+            rulerEl.removeEventListener('pointerup', onUp);
+            if (g.pos < 0 || (axis === 'x' ? g.pos > state.docWidth : g.pos > state.docHeight)) {
+              state.guides.pop();
+              renderGuides();
+            }
+          };
+          rulerEl.addEventListener('pointermove', onMove);
+          rulerEl.addEventListener('pointerup', onUp);
+        });
+      }
+      bindRulerCreate(rulerTop, 'y');
+      bindRulerCreate(rulerLeft, 'x');
 
       // Mouse Wheel Zoom (Ctrl + Wheel only)
       viewport.addEventListener('wheel', (e) => {
@@ -4951,7 +5489,45 @@
           return;
         }
         if (e.key === 'Escape' && state.selection) { clearSelection(); return; }
-        if ((e.key === 'Delete' || e.key === 'Backspace') && state.selection) { e.preventDefault(); clearSelectionArea(); return; }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (!state.hasDoc) return;
+          e.preventDefault();
+          if (state.selection) {
+            clearSelectionArea();
+          } else if (state.selectedLayerIds.size > 0) {
+            const toDelete = new Set(
+              state.layers.filter(l => state.selectedLayerIds.has(l.id) && !l.locked).map(l => l.id)
+            );
+            if (!toDelete.size) return;
+            state.layers = state.layers.filter(l => !toDelete.has(l.id));
+            state.selectedLayerIds.clear();
+            if (!state.layers.length) {
+              const blank = createBlankLayer('เลเยอร์ 1');
+              state.layers.push(blank);
+            }
+            if (!state.layers.some(l => l.id === state.activeLayerId)) {
+              state.activeLayerId = state.layers[state.layers.length - 1].id;
+            }
+            if (state.distort && toDelete.has(state.distort.layerId)) state.distort = null;
+            renderLayersUI();
+            renderOptionsBar();
+            render();
+            pushHistory('ลบเลเยอร์ที่เลือก');
+          } else {
+            const active = getActiveLayer();
+            if (!active || active.locked) return;
+            if (state.layers.length > 1) {
+              if (state.distort && state.distort.layerId === active.id) state.distort = null;
+              $('btn-del-layer').click();
+            } else {
+              active.canvas.getContext('2d').clearRect(0, 0, active.canvas.width, active.canvas.height);
+              renderLayersUI();
+              render();
+              pushHistory('ล้างเนื้อหาเลเยอร์');
+            }
+          }
+          return;
+        }
         const map = { a: 'cursor', v: 'move', m: 'marquee', l: 'lasso', c: 'crop', b: 'brush', e: 'eraser', w: 'removebg', s: 'clone', r: 'retouch', g: 'fill', k: 'gradient', t: 'text', u: 'shape', i: 'eyedropper', h: 'hand' };
         const tool = map[e.key.toLowerCase()];
         if (tool) selectTool(tool);
