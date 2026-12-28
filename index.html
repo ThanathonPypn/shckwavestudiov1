@@ -287,6 +287,7 @@
 
     .canvas-stage {
       position: relative;
+      flex-shrink: 0;
       transform-origin: center center;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
       /* Checkerboard for transparency */
@@ -469,6 +470,17 @@
       display: none;
     }
     #selection-mask-canvas.active { display: block; }
+
+    #brush-cursor {
+      position: absolute;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+      border-radius: 50%;
+      pointer-events: none;
+      display: none;
+      z-index: 9;
+      transform: translate(-50%, -50%);
+    }
 
     #distort-svg {
       position: absolute;
@@ -1137,6 +1149,9 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           <span class="hide-sm">ปรับขนาด</span>
         </button>
+        <button class="btn" id="btn-canvas-size" title="ขยาย/ลดขอบแคนวาสโดยไม่ยืดภาพ (Canvas Size)" disabled>
+          <span class="hide-sm">ขอบแคนวาส</span>
+        </button>
 
         <div class="divider-v"></div>
 
@@ -1159,6 +1174,7 @@
         <div class="divider-v hide-sm"></div>
 
         <button class="btn hide-sm" id="btn-compare" title="กดค้างหรือสลับเพื่อดูภาพต้นฉบับ">Before/After</button>
+        <button class="btn btn-icon" id="btn-shortcuts" title="ดูคีย์ลัดทั้งหมด (Photoshop Shortcuts)">?</button>
         <button class="btn btn-icon" id="btn-theme" title="สลับโหมด Light / Dark" aria-label="สลับโหมด Light / Dark">
           <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1241,6 +1257,7 @@
           <canvas id="main-canvas"></canvas>
           <canvas id="preview-canvas"></canvas>
           <canvas id="selection-mask-canvas"></canvas>
+          <div id="brush-cursor"></div>
           <div class="grid-overlay" id="grid-overlay"></div>
           <div id="guides-layer"></div>
           <div class="snap-guide-x" id="snap-guide-x"></div>
@@ -1311,7 +1328,10 @@
           <div>
             <div class="section-title">
               <span>ฟิลเตอร์สำเร็จรูป</span>
-              <button class="btn" id="btn-reset-adj" style="padding:2px 7px;font-size:11px;">รีเซ็ต</button>
+              <span style="display:flex;gap:4px;">
+                <button class="btn" id="btn-auto-tone" style="padding:2px 7px;font-size:11px;" title="ปรับแสงและคอนทราสต์อัตโนมัติในคลิกเดียว">Auto Tone</button>
+                <button class="btn" id="btn-reset-adj" style="padding:2px 7px;font-size:11px;">รีเซ็ต</button>
+              </span>
             </div>
             <div class="preset-grid">
               <button class="preset-btn" data-preset="original">ต้นฉบับ (Original)</button>
@@ -1512,6 +1532,37 @@
     </div>
   </div>
 
+  <!-- Canvas Size Modal -->
+  <div class="modal-backdrop" id="modal-canvas-size">
+    <div class="modal">
+      <h3>ขยาย/ลดขอบแคนวาส (Canvas Size)</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label>ความกว้างแคนวาส (px)</label>
+          <input type="number" id="csize-width" min="16" max="6000">
+        </div>
+        <div class="form-group">
+          <label>ความสูงแคนวาส (px)</label>
+          <input type="number" id="csize-height" min="16" max="6000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ตำแหน่งยึดภาพเดิม (Anchor)</label>
+        <select id="csize-anchor">
+          <option value="center" selected>กึ่งกลาง (Center)</option>
+          <option value="tl">บน-ซ้าย (Top-Left)</option>
+          <option value="tr">บน-ขวา (Top-Right)</option>
+          <option value="bl">ล่าง-ซ้าย (Bottom-Left)</option>
+          <option value="br">ล่าง-ขวา (Bottom-Right)</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="csize-cancel">ยกเลิก</button>
+        <button class="btn btn-primary" id="csize-confirm">ปรับขอบแคนวาส</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Text Input Modal -->
   <div class="modal-backdrop" id="modal-text">
     <div class="modal">
@@ -1560,9 +1611,34 @@
         </label>
         <input type="range" id="export-quality" min="10" max="100" value="92">
       </div>
+      <div id="export-size-preview" style="font-size:12px;color:var(--muted);margin-top:4px;">ขนาดไฟล์โดยประมาณ: —</div>
       <div class="modal-footer">
         <button class="btn" id="export-cancel">ยกเลิก</button>
         <button class="btn btn-primary" id="export-confirm">ดาวน์โหลดภาพ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photoshop Shortcuts Modal -->
+  <div class="modal-backdrop" id="modal-shortcuts">
+    <div class="modal" style="max-width:480px;">
+      <h3>คีย์ลัดสไตล์ Photoshop</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;max-height:62vh;overflow-y:auto;padding-right:4px;">
+        <div><b>V</b> — Move / ย้ายเลเยอร์</div><div><b>Ctrl + D</b> — ยกเลิก Selection</div>
+        <div><b>M</b> — Marquee Selection</div><div><b>Ctrl + A</b> — เลือกทั้งหมด</div>
+        <div><b>L</b> — Lasso Selection</div><div><b>Ctrl + Shift + I</b> — กลับด้าน Selection</div>
+        <div><b>C</b> — Crop / ครอปภาพ</div><div><b>Ctrl + J</b> — ทำซ้ำเลเยอร์ / Selection</div>
+        <div><b>B / E</b> — พู่กัน / ยางลบ</div><div><b>Ctrl + E</b> — รวมเลเยอร์ลงล่าง</div>
+        <div><b>S / R</b> — Clone Stamp / รีทัช</div><div><b>Ctrl + Shift + E</b> — รวมทุกเลเยอร์</div>
+        <div><b>W</b> — Magic Eraser</div><div><b>[ / ]</b> — ลด / เพิ่มขนาดหัวแปรง</div>
+        <div><b>G / K</b> — ถังสี / Gradient</div><div><b>Ctrl + Z / Y</b> — ย้อนกลับ / ทำซ้ำ</div>
+        <div><b>T / U</b> — ข้อความ / รูปทรง</div><div><b>Ctrl + 0 / 1</b> — พอดีจอ / ซูม 100%</div>
+        <div><b>I / H</b> — ดูดสี / เลื่อนดูภาพ</div><div><b>Ctrl + + / -</b> — ซูมเข้า / ซูมออก</div>
+        <div><b>Space + ลาก</b> — เลื่อนดูภาพ</div><div><b>ลูกศร / Shift+ลูกศร</b> — ขยับ 1px / 10px</div>
+        <div><b>Enter / Esc</b> — ยืนยัน / ยกเลิก Crop</div><div><b>Del / Backspace</b> — ลบสิ่งที่เลือก</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="shortcuts-close">ปิด</button>
       </div>
     </div>
   </div>
@@ -1867,6 +1943,7 @@
         stage.style.display = 'block';
         $('btn-export').disabled = false;
         $('btn-resize').disabled = false;
+        $('btn-canvas-size').disabled = false;
         $('btn-save-project').disabled = false;
         state.editingMask = false;
         state.selection = null;
@@ -1929,9 +2006,9 @@
       function fitToScreen() {
         if (!state.hasDoc) return;
         const pad = 48;
-        const vw = viewport.clientWidth - pad;
-        const vh = viewport.clientHeight - pad;
-        const scale = Math.min(vw / state.docWidth, vh / state.docHeight, 1);
+        const vw = Math.max(40, viewport.clientWidth - pad);
+        const vh = Math.max(40, viewport.clientHeight - pad);
+        const scale = Math.min(vw / state.docWidth, vh / state.docHeight, 4);
         state.zoom = Math.max(0.1, Math.round(scale * 100) / 100);
         state.panX = 0;
         state.panY = 0;
@@ -2209,6 +2286,26 @@
           drawWarpedMesh(ctx, srcCanvas, state.distort.corners, 14);
         } else {
           ctx.drawImage(srcCanvas, layer.x, layer.y);
+          if (fx.gradOn) {
+            strokeTempCanvas.width = cw;
+            strokeTempCanvas.height = ch;
+            strokeTempCtx.clearRect(0, 0, cw, ch);
+            strokeTempCtx.save();
+            strokeTempCtx.drawImage(srcCanvas, 0, 0);
+            strokeTempCtx.globalCompositeOperation = 'source-in';
+            const g = strokeTempCtx.createLinearGradient(0, 0, cw, ch);
+            g.addColorStop(0, fx.gradColor1 || '#3b82f6');
+            g.addColorStop(1, fx.gradColor2 || '#ec4899');
+            strokeTempCtx.fillStyle = g;
+            strokeTempCtx.fillRect(0, 0, cw, ch);
+            strokeTempCtx.restore();
+            const prevAlpha = ctx.globalAlpha;
+            ctx.globalAlpha = (ignoreBlendOpacity ? 1 : layer.opacity) * (fx.gradOpacity !== undefined ? fx.gradOpacity : 1);
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.drawImage(strokeTempCanvas, layer.x, layer.y);
+            ctx.globalAlpha = prevAlpha;
+          }
         }
         ctx.restore();
       }
@@ -2527,6 +2624,14 @@
           const strokeOpPct = Math.round((fx.strokeOpacity !== undefined ? fx.strokeOpacity : 1) * 100);
           $('fx-stroke-opacity').value = strokeOpPct;
           $('fx-stroke-opacity-num').value = strokeOpPct;
+          $('fx-glow-on').checked = !!fx.glowOn;
+          $('fx-glow-color').value = fx.glowColor || '#38bdf8';
+          $('fx-glow-blur').value = fx.glowBlur || 16;
+          $('fx-glow-blur-num').value = fx.glowBlur || 16;
+          $('fx-grad-on').checked = !!fx.gradOn;
+          $('fx-grad-c1').value = fx.gradColor1 || '#3b82f6';
+          $('fx-grad-c2').value = fx.gradColor2 || '#ec4899';
+          $('fx-grad-op').value = Math.round((fx.gradOpacity !== undefined ? fx.gradOpacity : 1) * 100);
           $('btn-layer-mask').textContent = active.mask ? 'ลบ Mask' : '+ Mask';
           $('btn-layer-mask').classList.toggle('btn-active', !!active.mask && state.editingMask);
           $('btn-clip-mask').classList.toggle('btn-active', !!active.clipped);
@@ -2913,12 +3018,26 @@
           `;
         } else if (t === 'removebg') {
           const rb = state.toolSettings.removebg;
+          const isSel = rb.mode === 'select';
+          const hasSel = !!state.selection;
           html = `
-            <div class="option-item"><span style="color:var(--muted)">คลิกบนพื้นหลังที่ต้องการลบให้โปร่งใส</span></div>
+            <div class="option-item">
+              <label>โหมด</label>
+              <select id="opt-rb-mode">
+                <option value="erase" ${!isSel?'selected':''}>ลบพื้นหลัง (Magic Eraser)</option>
+                <option value="select" ${isSel?'selected':''}>เลือกตามสี (Magic Wand)</option>
+              </select>
+            </div>
             <div class="option-item"><label>ความคลาดเคลื่อนสี</label><input type="range" id="opt-rb-tol" min="5" max="120" value="${rb.tolerance}"><input type="number" class="num-input" id="opt-rb-tol-num" min="5" max="120" value="${rb.tolerance}"></div>
-            <div class="option-item"><label>ความเนียนขอบ</label><input type="range" id="opt-rb-feather" min="0" max="40" value="${rb.feather}"><input type="number" class="num-input" id="opt-rb-feather-num" min="0" max="40" value="${rb.feather}"></div>
+            ${isSel ? '' : `<div class="option-item"><label>ความเนียนขอบ</label><input type="range" id="opt-rb-feather" min="0" max="40" value="${rb.feather}"><input type="number" class="num-input" id="opt-rb-feather-num" min="0" max="40" value="${rb.feather}"></div>`}
             <div class="option-item"><label><input type="checkbox" id="opt-rb-contig" ${rb.contiguous?'checked':''}> เฉพาะพื้นที่ติดกัน</label></div>
-            <button class="btn btn-primary" id="opt-rb-auto">ตัดพื้นหลังอัตโนมัติ (Auto)</button>
+            ${isSel
+              ? `<button class="btn" id="opt-rb-clear" ${hasSel?'':'disabled'}>ลบที่เลือก (Del)</button>
+                 <button class="btn" id="opt-rb-blur" ${hasSel?'':'disabled'}>เบลอที่เลือก</button>
+                 <button class="btn" id="opt-rb-invert" ${hasSel?'':'disabled'}>กลับด้าน</button>
+                 <button class="btn" id="opt-rb-deselect" ${hasSel?'':'disabled'}>ยกเลิก (Esc)</button>`
+              : `<button class="btn btn-primary" id="opt-rb-auto">ตัดพื้นหลังอัตโนมัติ (Auto)</button>`
+            }
           `;
         } else if (t === 'clone') {
           const cl = state.toolSettings.clone;
@@ -2979,15 +3098,9 @@
             <div class="option-item"><label>สี</label><input type="color" id="opt-t-color" value="${tx.color}"></div>
             <div class="option-item"><label>ขนาด</label><input type="number" id="opt-t-size" min="10" max="300" value="${tx.size}" style="width:56px;"></div>
             <div class="option-item">
-              <select id="opt-t-font">
-                <option value="Kanit, sans-serif" ${tx.font.includes('Kanit')?'selected':''}>Kanit (ไทย)</option>
-                <option value="Prompt, sans-serif" ${tx.font.includes('Prompt')?'selected':''}>Prompt (ไทย)</option>
-                <option value="'Noto Sans Thai', sans-serif" ${tx.font.includes('Noto Sans Thai')?'selected':''}>Noto Sans Thai</option>
-                <option value="'Chakra Petch', sans-serif" ${tx.font.includes('Chakra Petch')?'selected':''}>Chakra Petch (ไทย)</option>
-                <option value="sans-serif" ${tx.font==='sans-serif'?'selected':''}>Sans-serif</option>
-                <option value="serif" ${tx.font==='serif'?'selected':''}>Serif</option>
-                <option value="monospace" ${tx.font==='monospace'?'selected':''}>Monospace</option>
-              </select>
+              <select id="opt-t-font">${buildFontOptionsHtml(tx.font)}</select>
+              <button class="btn" id="opt-t-addfont" title="เลือกไฟล์ฟอนต์ (.ttf, .otf, .woff, .woff2)" style="padding:3px 7px;">+ ฟอนต์</button>
+              <button class="btn" id="opt-t-localfonts" title="ดึงฟอนต์ทั้งหมดในเครื่อง" style="padding:3px 7px;">ดึงฟอนต์ทั้งหมดในเครื่อง</button>
             </div>
             <button class="btn ${tx.bold?'btn-active':''}" id="opt-t-bold"><b>B</b></button>
             <button class="btn ${tx.italic?'btn-active':''}" id="opt-t-italic"><i>I</i></button>
@@ -3019,6 +3132,17 @@
             <div class="option-item"><label><input type="checkbox" id="opt-s-filled" ${sh.filled?'checked':''}> เติมสี</label></div>
             <div class="option-item"><label>สีเส้น</label><input type="color" id="opt-s-stroke" value="${sh.stroke}"></div>
             <div class="option-item"><label>หนา</label><input type="range" id="opt-s-sw" min="0" max="30" value="${sh.strokeWidth}"><input type="number" class="num-input" id="opt-s-sw-num" min="0" max="30" value="${sh.strokeWidth}"><span class="num-unit">px</span></div>
+          `;
+        } else if (t === 'pen') {
+          const pn = state.toolSettings.pen;
+          const hasPts = state.penNodes.length >= 2;
+          html = `
+            <div class="option-item"><label>สีเส้น</label><input type="color" id="opt-p-stroke" value="${pn.strokeColor}"></div>
+            <div class="option-item"><label>หนา</label><input type="range" id="opt-p-sw" min="1" max="30" value="${pn.strokeWidth}"><input type="number" class="num-input" id="opt-p-sw-num" min="1" max="30" value="${pn.strokeWidth}"><span class="num-unit">px</span></div>
+            <div class="option-item"><label><input type="checkbox" id="opt-p-filled" ${pn.filled?'checked':''}> เติมสี</label><input type="color" id="opt-p-fill" value="${pn.fillColor}"></div>
+            <button class="btn btn-primary" id="opt-p-commit" ${hasPts?'':'disabled'}>วาดเป็นเลเยอร์</button>
+            <button class="btn" id="opt-p-tosel" ${state.penNodes.length>=3?'':'disabled'}>แปลงเป็น Selection</button>
+            <button class="btn" id="opt-p-clear" ${state.penNodes.length?'':'disabled'}>ล้างจุด</button>
           `;
         } else if (t === 'crop') {
           const cr = state.toolSettings.crop;
@@ -3252,10 +3376,18 @@
           bindRangeAndNum('opt-e-size', 'opt-e-size-num', 2, 500, (v) => state.toolSettings.eraser.size = v);
           bindRangeAndNum('opt-e-op', 'opt-e-op-num', 10, 100, (v) => state.toolSettings.eraser.opacity = v / 100);
         } else if (t === 'removebg') {
+          $('opt-rb-mode').onchange = (e) => {
+            state.toolSettings.removebg.mode = e.target.value;
+            renderOptionsBar();
+          };
           bindRangeAndNum('opt-rb-tol', 'opt-rb-tol-num', 5, 120, (v) => state.toolSettings.removebg.tolerance = v);
-          bindRangeAndNum('opt-rb-feather', 'opt-rb-feather-num', 0, 40, (v) => state.toolSettings.removebg.feather = v);
+          if ($('opt-rb-feather')) bindRangeAndNum('opt-rb-feather', 'opt-rb-feather-num', 0, 40, (v) => state.toolSettings.removebg.feather = v);
           $('opt-rb-contig').onchange = (e) => state.toolSettings.removebg.contiguous = e.target.checked;
-          $('opt-rb-auto').onclick = autoRemoveBackground;
+          if ($('opt-rb-auto')) $('opt-rb-auto').onclick = autoRemoveBackground;
+          if ($('opt-rb-clear')) $('opt-rb-clear').onclick = clearSelectionArea;
+          if ($('opt-rb-blur')) $('opt-rb-blur').onclick = () => blurSelectionArea(state.toolSettings.retouch.blurPx || 14);
+          if ($('opt-rb-invert')) $('opt-rb-invert').onclick = invertSelection;
+          if ($('opt-rb-deselect')) $('opt-rb-deselect').onclick = clearSelection;
         } else if (t === 'fill') {
           $('opt-f-color').oninput = (e) => state.toolSettings.fill.color = e.target.value;
           bindRangeAndNum('opt-f-tol', 'opt-f-tol-num', 0, 120, (v) => state.toolSettings.fill.tolerance = v);
@@ -3277,6 +3409,8 @@
           $('opt-t-size').oninput = (e) => updateTextProp({ size: Math.max(10, Number(e.target.value) || 10) }, false);
           $('opt-t-size').onchange = () => { if (getActiveLayer()?.type === 'text') pushHistory('ปรับขนาดข้อความ'); };
           $('opt-t-font').onchange = (e) => updateTextProp({ font: e.target.value }, true);
+          if ($('opt-t-addfont')) $('opt-t-addfont').onclick = () => $('font-input').click();
+          if ($('opt-t-localfonts')) $('opt-t-localfonts').onclick = loadAllLocalFonts;
           $('opt-t-bold').onclick = () => {
             const cur = (getActiveLayer()?.type === 'text' && getActiveLayer()?.textProps) ? getActiveLayer().textProps.bold : state.toolSettings.text.bold;
             updateTextProp({ bold: !cur }, true, true);
@@ -3306,6 +3440,24 @@
           $('opt-s-filled').onchange = (e) => state.toolSettings.shape.filled = e.target.checked;
           $('opt-s-stroke').oninput = (e) => state.toolSettings.shape.stroke = e.target.value;
           bindRangeAndNum('opt-s-sw', 'opt-s-sw-num', 0, 30, (v) => state.toolSettings.shape.strokeWidth = v);
+        } else if (t === 'pen') {
+          $('opt-p-stroke').oninput = (e) => { state.toolSettings.pen.strokeColor = e.target.value; drawPenPreview(); };
+          bindRangeAndNum('opt-p-sw', 'opt-p-sw-num', 1, 30, (v) => { state.toolSettings.pen.strokeWidth = v; drawPenPreview(); });
+          $('opt-p-filled').onchange = (e) => { state.toolSettings.pen.filled = e.target.checked; drawPenPreview(); };
+          $('opt-p-fill').oninput = (e) => { state.toolSettings.pen.fillColor = e.target.value; drawPenPreview(); };
+          $('opt-p-commit').onclick = commitPenPath;
+          $('opt-p-tosel').onclick = () => {
+            if (state.penNodes.length < 3) return;
+            finalizeLasso(state.penNodes);
+            state.penNodes = [];
+            previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+            renderOptionsBar();
+          };
+          $('opt-p-clear').onclick = () => {
+            state.penNodes = [];
+            previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+            renderOptionsBar();
+          };
         } else if (t === 'crop') {
           $('opt-c-ratio').onchange = (e) => {
             state.toolSettings.crop.ratio = e.target.value;
@@ -3765,12 +3917,27 @@
 
       // ---------- Selection / Marquee & Lasso Helpers ----------
       function updateSelectionDOM() {
-        if (!state.selection || (state.selection.kind !== 'lasso' && (state.selection.w < 2 || state.selection.h < 2))) {
+        if (!state.selection || (state.selection.kind !== 'lasso' && state.selection.kind !== 'mask' && (state.selection.w < 2 || state.selection.h < 2))) {
           selectionBox.classList.remove('active', 'ellipse', 'inverted');
           selectionSvg.classList.remove('active');
+          selectionMaskCanvas.classList.remove('active');
           return;
         }
         const isInv = !!state.selection.inverted;
+        if (state.selection.kind === 'mask' && state.selection.maskCanvas) {
+          selectionBox.classList.remove('active', 'ellipse', 'inverted');
+          selectionSvg.classList.remove('active');
+          selectionMaskCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+          selectionMaskCtx.save();
+          selectionMaskCtx.fillStyle = isInv ? 'rgba(6, 182, 212, 0.28)' : 'rgba(59, 130, 246, 0.28)';
+          selectionMaskCtx.fillRect(0, 0, state.docWidth, state.docHeight);
+          selectionMaskCtx.globalCompositeOperation = isInv ? 'destination-out' : 'destination-in';
+          selectionMaskCtx.drawImage(state.selection.maskCanvas, 0, 0);
+          selectionMaskCtx.restore();
+          selectionMaskCanvas.classList.add('active');
+          return;
+        }
+        selectionMaskCanvas.classList.remove('active');
         if (state.selection.kind === 'lasso' && state.selection.points && state.selection.points.length >= 3) {
           selectionBox.classList.remove('active', 'ellipse', 'inverted');
           selectionPoly.setAttribute('points', state.selection.points.map(p => `${p.x},${p.y}`).join(' '));
@@ -3824,8 +3991,13 @@
         if (!layer || layer.locked || !state.selection) return;
         const ctx = layer.canvas.getContext('2d');
         ctx.save();
-        clipToSelection(ctx, layer);
-        ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+        if (state.selection.kind === 'mask' && state.selection.maskCanvas) {
+          ctx.globalCompositeOperation = state.selection.inverted ? 'destination-in' : 'destination-out';
+          ctx.drawImage(state.selection.maskCanvas, -layer.x, -layer.y);
+        } else {
+          clipToSelection(ctx, layer);
+          ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+        }
         ctx.restore();
         renderLayersUI();
         render();
@@ -3835,11 +4007,24 @@
       function fillSelectionArea(customColor) {
         const layer = getActiveLayer();
         if (!layer || layer.locked || !state.selection) return;
+        const color = typeof customColor === 'string' ? customColor : state.toolSettings.marquee.fillColor;
         const ctx = layer.canvas.getContext('2d');
         ctx.save();
-        clipToSelection(ctx, layer);
-        ctx.fillStyle = typeof customColor === 'string' ? customColor : state.toolSettings.marquee.fillColor;
-        ctx.fillRect(0, 0, layer.canvas.width, layer.canvas.height);
+        if (state.selection.kind === 'mask' && state.selection.maskCanvas) {
+          const tmp = document.createElement('canvas');
+          tmp.width = layer.canvas.width;
+          tmp.height = layer.canvas.height;
+          const tctx = tmp.getContext('2d');
+          tctx.fillStyle = color;
+          tctx.fillRect(0, 0, tmp.width, tmp.height);
+          tctx.globalCompositeOperation = state.selection.inverted ? 'destination-out' : 'destination-in';
+          tctx.drawImage(state.selection.maskCanvas, -layer.x, -layer.y);
+          ctx.drawImage(tmp, 0, 0);
+        } else {
+          clipToSelection(ctx, layer);
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, layer.canvas.width, layer.canvas.height);
+        }
         ctx.restore();
         renderLayersUI();
         render();
@@ -3860,9 +4045,16 @@
 
         const ctx = layer.canvas.getContext('2d');
         ctx.save();
-        clipToSelection(ctx, layer);
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(tmp, 0, 0);
+        if (state.selection.kind === 'mask' && state.selection.maskCanvas) {
+          tctx.filter = 'none';
+          tctx.globalCompositeOperation = state.selection.inverted ? 'destination-out' : 'destination-in';
+          tctx.drawImage(state.selection.maskCanvas, -layer.x, -layer.y);
+          ctx.drawImage(tmp, 0, 0);
+        } else {
+          clipToSelection(ctx, layer);
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(tmp, 0, 0);
+        }
         ctx.restore();
         renderLayersUI();
         render();
@@ -3878,20 +4070,26 @@
         newLayer.y = s.y;
         const ctx = newLayer.canvas.getContext('2d');
         ctx.save();
-        ctx.beginPath();
-        if (s.kind === 'lasso' && s.points && s.points.length >= 3) {
-          ctx.moveTo(s.points[0].x - s.x, s.points[0].y - s.y);
-          for (let i = 1; i < s.points.length; i++) {
-            ctx.lineTo(s.points[i].x - s.x, s.points[i].y - s.y);
-          }
-          ctx.closePath();
-        } else if (s.kind === 'ellipse') {
-          ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+        if (s.kind === 'mask' && s.maskCanvas) {
+          ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
+          ctx.globalCompositeOperation = s.inverted ? 'destination-out' : 'destination-in';
+          ctx.drawImage(s.maskCanvas, -s.x, -s.y);
         } else {
-          ctx.rect(0, 0, s.w, s.h);
+          ctx.beginPath();
+          if (s.kind === 'lasso' && s.points && s.points.length >= 3) {
+            ctx.moveTo(s.points[0].x - s.x, s.points[0].y - s.y);
+            for (let i = 1; i < s.points.length; i++) {
+              ctx.lineTo(s.points[i].x - s.x, s.points[i].y - s.y);
+            }
+            ctx.closePath();
+          } else if (s.kind === 'ellipse') {
+            ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+          } else {
+            ctx.rect(0, 0, s.w, s.h);
+          }
+          ctx.clip();
+          ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
         }
-        ctx.clip();
-        ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
         ctx.restore();
         state.layers.push(newLayer);
         state.activeLayerId = newLayer.id;
@@ -4149,12 +4347,38 @@
 
         if (tool === 'removebg') {
           let layer = getActiveLayer();
+          if (!layer) {
+            layer = findLayerAtPoint(pt.x, pt.y) || [...state.layers].reverse().find(l => isLayerVisible(l) && !l.locked && l.type !== 'text');
+            if (layer) {
+              state.activeLayerId = layer.id;
+              renderLayersUI();
+            }
+          }
           if (!layer || layer.locked) return;
           const rb = state.toolSettings.removebg;
+          if (rb.mode === 'select') {
+            magicWandSelect(layer, Math.floor(pt.x - layer.x), Math.floor(pt.y - layer.y), rb.tolerance, rb.contiguous);
+            renderOptionsBar();
+            return;
+          }
           removeBackgroundAt(layer, Math.floor(pt.x - layer.x), Math.floor(pt.y - layer.y), rb.tolerance, rb.feather, rb.contiguous);
           pushHistory();
           renderLayersUI();
           render();
+          return;
+        }
+
+        if (tool === 'pen') {
+          if (state.penNodes.length >= 3) {
+            const first = state.penNodes[0];
+            if (Math.hypot(pt.x - first.x, pt.y - first.y) < 14 / state.zoom) {
+              commitPenPath();
+              return;
+            }
+          }
+          state.penNodes.push({ x: Math.round(pt.x), y: Math.round(pt.y) });
+          drawPenPreview();
+          renderOptionsBar();
           return;
         }
 
@@ -4321,9 +4545,36 @@
         if (active && active.type === 'text') openEditTextModal(active);
       });
 
+      const brushCursor = $('brush-cursor');
+      function updateBrushCursor(pt) {
+        if (!brushCursor || !state.hasDoc || state.isSpaceDown) {
+          if (brushCursor) brushCursor.style.display = 'none';
+          return;
+        }
+        const t = state.activeTool;
+        let sz = 0;
+        if (t === 'brush') sz = state.toolSettings.brush.size;
+        else if (t === 'eraser') sz = state.toolSettings.eraser.size;
+        else if (t === 'clone') sz = state.toolSettings.clone.size;
+        else if (t === 'retouch' && state.toolSettings.retouch.mode !== 'boxblur') sz = state.toolSettings.retouch.size;
+        if (sz > 0) {
+          brushCursor.style.display = 'block';
+          brushCursor.style.left = pt.x + 'px';
+          brushCursor.style.top = pt.y + 'px';
+          brushCursor.style.width = sz + 'px';
+          brushCursor.style.height = sz + 'px';
+        } else {
+          brushCursor.style.display = 'none';
+        }
+      }
+      mainCanvas.addEventListener('pointerleave', () => {
+        if (brushCursor) brushCursor.style.display = 'none';
+      });
+
       mainCanvas.addEventListener('pointermove', (e) => {
-        if (!pointerAction) return;
         const pt = getCanvasPoint(e);
+        updateBrushCursor(pt);
+        if (!pointerAction) return;
 
         if (pointerAction.type === 'lasso-free') {
           const pts = pointerAction.points;
@@ -4364,10 +4615,18 @@
           previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
           drawGradientOnCtx(previewCtx, pointerAction.startX, pointerAction.startY, pt.x, pt.y, 0, 0);
         } else if (pointerAction.type === 'marquee') {
-          const x = Math.max(0, Math.min(pointerAction.startX, pt.x));
-          const y = Math.max(0, Math.min(pointerAction.startY, pt.y));
-          const x2 = Math.min(state.docWidth, Math.max(pointerAction.startX, pt.x));
-          const y2 = Math.min(state.docHeight, Math.max(pointerAction.startY, pt.y));
+          let ex = pt.x, ey = pt.y;
+          if (e.shiftKey) {
+            const dx = ex - pointerAction.startX;
+            const dy = ey - pointerAction.startY;
+            const side = Math.max(Math.abs(dx), Math.abs(dy));
+            ex = pointerAction.startX + (dx >= 0 ? side : -side);
+            ey = pointerAction.startY + (dy >= 0 ? side : -side);
+          }
+          const x = Math.max(0, Math.min(pointerAction.startX, ex));
+          const y = Math.max(0, Math.min(pointerAction.startY, ey));
+          const x2 = Math.min(state.docWidth, Math.max(pointerAction.startX, ex));
+          const y2 = Math.min(state.docHeight, Math.max(pointerAction.startY, ey));
           state.selection = {
             kind: state.toolSettings.marquee.kind,
             x: Math.round(x),
@@ -4411,10 +4670,26 @@
           pointerAction.lastY = ny;
           render();
         } else if (pointerAction.type === 'shape') {
-          pointerAction.currX = pt.x;
-          pointerAction.currY = pt.y;
+          let ex = pt.x, ey = pt.y;
+          if (e.shiftKey) {
+            const dx = ex - pointerAction.startX;
+            const dy = ey - pointerAction.startY;
+            const kind = state.toolSettings.shape.kind;
+            if (kind === 'line' || kind === 'arrow') {
+              const len = Math.hypot(dx, dy);
+              const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+              ex = pointerAction.startX + Math.cos(ang) * len;
+              ey = pointerAction.startY + Math.sin(ang) * len;
+            } else {
+              const side = Math.max(Math.abs(dx), Math.abs(dy));
+              ex = pointerAction.startX + (dx >= 0 ? side : -side);
+              ey = pointerAction.startY + (dy >= 0 ? side : -side);
+            }
+          }
+          pointerAction.currX = ex;
+          pointerAction.currY = ey;
           previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
-          drawShapeOnCtx(previewCtx, pointerAction.startX, pointerAction.startY, pt.x, pt.y);
+          drawShapeOnCtx(previewCtx, pointerAction.startX, pointerAction.startY, ex, ey);
         }
       });
 
@@ -4503,6 +4778,68 @@
         }
         pointerAction = null;
       });
+
+      function drawPenPreview() {
+        previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+        const pts = state.penNodes;
+        if (!pts.length) return;
+        const pn = state.toolSettings.pen;
+        previewCtx.save();
+        previewCtx.beginPath();
+        previewCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) previewCtx.lineTo(pts[i].x, pts[i].y);
+        if (pn.filled && pts.length >= 3) {
+          previewCtx.closePath();
+          previewCtx.globalAlpha = 0.45;
+          previewCtx.fillStyle = pn.fillColor;
+          previewCtx.fill();
+          previewCtx.globalAlpha = 1;
+        }
+        previewCtx.strokeStyle = pn.strokeColor;
+        previewCtx.lineWidth = pn.strokeWidth;
+        previewCtx.lineJoin = 'round';
+        previewCtx.lineCap = 'round';
+        if (pts.length >= 2) previewCtx.stroke();
+        pts.forEach((p, idx) => {
+          previewCtx.fillStyle = idx === 0 ? '#3b82f6' : '#ffffff';
+          previewCtx.strokeStyle = '#0f172a';
+          previewCtx.lineWidth = 1.5;
+          previewCtx.fillRect(p.x - 4, p.y - 4, 8, 8);
+          previewCtx.strokeRect(p.x - 4, p.y - 4, 8, 8);
+        });
+        previewCtx.restore();
+      }
+
+      function commitPenPath() {
+        const pts = state.penNodes;
+        if (pts.length < 2) return;
+        const pn = state.toolSettings.pen;
+        const layer = createBlankLayer('เส้นปากกา ' + (state.layers.length + 1));
+        const ctx = layer.canvas.getContext('2d');
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        if (pn.filled && pts.length >= 3) {
+          ctx.closePath();
+          ctx.fillStyle = pn.fillColor;
+          ctx.fill();
+        }
+        ctx.strokeStyle = pn.strokeColor;
+        ctx.lineWidth = pn.strokeWidth;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+        state.layers.push(layer);
+        state.activeLayerId = layer.id;
+        state.penNodes = [];
+        previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+        renderLayersUI();
+        renderOptionsBar();
+        render();
+        pushHistory('วาดเส้น Pen Tool');
+      }
 
       function drawLassoPreview(pts) {
         previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
@@ -4837,6 +5174,68 @@
         ctx.putImageData(imgData, 0, 0);
       }
 
+      function magicWandSelect(layer, startX, startY, tolerance, contiguous) {
+        const w = layer.canvas.width;
+        const h = layer.canvas.height;
+        if (startX < 0 || startY < 0 || startX >= w || startY >= h) return;
+        const ctx = layer.canvas.getContext('2d');
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const idx0 = (startY * w + startX) * 4;
+        const sr = data[idx0], sg = data[idx0 + 1], sb = data[idx0 + 2], sa = data[idx0 + 3];
+
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = state.docWidth;
+        maskCanvas.height = state.docHeight;
+        const mCtx = maskCanvas.getContext('2d');
+        const mImg = mCtx.createImageData(state.docWidth, state.docHeight);
+        const mData = mImg.data;
+
+        const markPixel = (lx, ly) => {
+          const dx = lx + layer.x;
+          const dy = ly + layer.y;
+          if (dx < 0 || dy < 0 || dx >= state.docWidth || dy >= state.docHeight) return;
+          const mi = (dy * state.docWidth + dx) * 4;
+          mData[mi] = 255;
+          mData[mi + 1] = 255;
+          mData[mi + 2] = 255;
+          mData[mi + 3] = 255;
+        };
+
+        if (!contiguous) {
+          for (let ly = 0; ly < h; ly++) {
+            for (let lx = 0; lx < w; lx++) {
+              const i = (ly * w + lx) * 4;
+              const dr = data[i] - sr, dg = data[i + 1] - sg, db = data[i + 2] - sb, da = data[i + 3] - sa;
+              const dist = Math.sqrt((dr * dr + dg * dg + db * db + da * da) / 4);
+              if (dist <= tolerance) markPixel(lx, ly);
+            }
+          }
+        } else {
+          const visited = new Uint8Array(w * h);
+          const stack = [startX, startY];
+          while (stack.length > 0) {
+            const y = stack.pop();
+            const x = stack.pop();
+            const p = y * w + x;
+            if (visited[p]) continue;
+            visited[p] = 1;
+            const i = p * 4;
+            const dr = data[i] - sr, dg = data[i + 1] - sg, db = data[i + 2] - sb, da = data[i + 3] - sa;
+            const dist = Math.sqrt((dr * dr + dg * dg + db * db + da * da) / 4);
+            if (dist <= tolerance) {
+              markPixel(x, y);
+              if (x > 0) stack.push(x - 1, y);
+              if (x < w - 1) stack.push(x + 1, y);
+              if (y > 0) stack.push(x, y - 1);
+              if (y < h - 1) stack.push(x, y + 1);
+            }
+          }
+        }
+        mCtx.putImageData(mImg, 0, 0);
+        state.selection = { kind: 'mask', maskCanvas, x: 0, y: 0, w: state.docWidth, h: state.docHeight, inverted: false };
+        updateSelectionDOM();
+      }
+
       function autoRemoveBackground() {
         const layer = getActiveLayer();
         if (!layer || !state.hasDoc) return;
@@ -4871,7 +5270,12 @@
           state.penNodes = [];
           previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
         }
+        if (tool !== 'pen' && state.penNodes.length) {
+          state.penNodes = [];
+          previewCtx.clearRect(0, 0, state.docWidth, state.docHeight);
+        }
         state.activeTool = tool;
+        if ($('brush-cursor')) $('brush-cursor').style.display = 'none';
         document.querySelectorAll('.tool-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === tool);
         });
@@ -4940,6 +5344,34 @@
           render();
           pushHistory();
         });
+      });
+
+      $('btn-auto-tone').addEventListener('click', () => {
+        if (!state.hasDoc) return;
+        const w = 128, h = 128;
+        histTmpCtx.clearRect(0, 0, w, h);
+        histTmpCtx.drawImage(compositeCanvas, 0, 0, w, h);
+        const data = histTmpCtx.getImageData(0, 0, w, h).data;
+        const lums = [];
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 20) continue;
+          lums.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        }
+        if (!lums.length) return;
+        lums.sort((a, b) => a - b);
+        const low = lums[Math.floor(lums.length * 0.02)];
+        const high = lums[Math.floor(lums.length * 0.98)];
+        const span = Math.max(20, high - low);
+        const contrast = Math.max(90, Math.min(165, Math.round((235 / span) * 100)));
+        const mid = (low + high) / 2;
+        const brightness = Math.max(75, Math.min(135, Math.round(100 + ((128 - mid) / 255) * 45)));
+        const adj = getActiveAdjObj();
+        adj.brightness = brightness;
+        adj.contrast = contrast;
+        adj.vibrance = Math.max(adj.vibrance || 0, 18);
+        syncSlidersUI();
+        render();
+        pushHistory('ปรับแสงอัตโนมัติ (Auto Tone)');
       });
 
       $('btn-reset-adj').addEventListener('click', () => {
@@ -5512,6 +5944,42 @@
         $('modal-resize').classList.remove('open');
       };
 
+      // Canvas Size Modal (Expand/Crop canvas without scaling layers)
+      $('btn-canvas-size').onclick = () => {
+        if (!state.hasDoc) return;
+        $('csize-width').value = state.docWidth;
+        $('csize-height').value = state.docHeight;
+        $('modal-canvas-size').classList.add('open');
+      };
+      $('csize-cancel').onclick = () => $('modal-canvas-size').classList.remove('open');
+      $('csize-confirm').onclick = () => {
+        if (!state.hasDoc) return;
+        const newW = Math.max(16, Math.min(6000, Number($('csize-width').value) || state.docWidth));
+        const newH = Math.max(16, Math.min(6000, Number($('csize-height').value) || state.docHeight));
+        const anchor = $('csize-anchor').value;
+        const dw = newW - state.docWidth;
+        const dh = newH - state.docHeight;
+        let offX = 0, offY = 0;
+        if (anchor === 'center') { offX = Math.round(dw / 2); offY = Math.round(dh / 2); }
+        else if (anchor === 'tr') { offX = dw; offY = 0; }
+        else if (anchor === 'bl') { offX = 0; offY = dh; }
+        else if (anchor === 'br') { offX = dw; offY = dh; }
+        state.docWidth = newW;
+        state.docHeight = newH;
+        for (const layer of state.layers) {
+          layer.x += offX;
+          layer.y += offY;
+        }
+        state.selection = null;
+        updateSelectionDOM();
+        resizeCanvases();
+        fitToScreen();
+        renderLayersUI();
+        render();
+        pushHistory('ปรับขอบแคนวาส (Canvas Size)');
+        $('modal-canvas-size').classList.remove('open');
+      };
+
       // Text Modal
       $('text-cancel').onclick = () => {
         $('modal-text').classList.remove('open');
@@ -5557,21 +6025,44 @@
       };
 
       // Export Modal
-      $('btn-export').onclick = () => $('modal-export').classList.add('open');
+      function updateExportSizePreview() {
+        const el = $('export-size-preview');
+        if (!el || !state.hasDoc) return;
+        const fmt = $('export-format').value;
+        const q = Number($('export-quality').value) / 100;
+        const dataUrl = mainCanvas.toDataURL(fmt, q);
+        const bytes = Math.round((dataUrl.length - (dataUrl.indexOf(',') + 1)) * 0.75);
+        const label = bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        el.textContent = `ขนาดไฟล์โดยประมาณ: ~${label} (${state.docWidth} × ${state.docHeight} px)`;
+      }
+      $('btn-export').onclick = () => {
+        $('modal-export').classList.add('open');
+        updateExportSizePreview();
+      };
       $('export-cancel').onclick = () => $('modal-export').classList.remove('open');
+      $('btn-shortcuts').onclick = () => $('modal-shortcuts').classList.add('open');
+      $('shortcuts-close').onclick = () => $('modal-shortcuts').classList.remove('open');
       $('export-format').onchange = (e) => {
         $('export-quality-group').style.display = e.target.value === 'image/png' ? 'none' : 'flex';
+        updateExportSizePreview();
       };
-      $('export-quality').oninput = (e) => $('export-quality-num').value = e.target.value;
+      $('export-quality').oninput = (e) => {
+        $('export-quality-num').value = e.target.value;
+        updateExportSizePreview();
+      };
       $('export-quality-num').oninput = (e) => {
         const raw = Number(e.target.value);
-        if (!Number.isNaN(raw)) $('export-quality').value = Math.max(10, Math.min(100, raw));
+        if (!Number.isNaN(raw)) {
+          $('export-quality').value = Math.max(10, Math.min(100, raw));
+          updateExportSizePreview();
+        }
       };
       $('export-quality-num').onchange = (e) => {
         const raw = Number(e.target.value);
         const v = Number.isNaN(raw) ? 92 : Math.max(10, Math.min(100, raw));
         e.target.value = v;
         $('export-quality').value = v;
+        updateExportSizePreview();
       };
       $('export-confirm').onclick = () => {
         if (!state.hasDoc) return;
@@ -5717,18 +6208,24 @@
             c.width = s.w; c.height = s.h;
             const ctx = c.getContext('2d');
             ctx.save();
-            ctx.beginPath();
-            if (s.kind === 'lasso' && s.points && s.points.length >= 3) {
-              ctx.moveTo(s.points[0].x - s.x, s.points[0].y - s.y);
-              for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x - s.x, s.points[i].y - s.y);
-              ctx.closePath();
-            } else if (s.kind === 'ellipse') {
-              ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+            if (s.kind === 'mask' && s.maskCanvas) {
+              ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
+              ctx.globalCompositeOperation = s.inverted ? 'destination-out' : 'destination-in';
+              ctx.drawImage(s.maskCanvas, -s.x, -s.y);
             } else {
-              ctx.rect(0, 0, s.w, s.h);
+              ctx.beginPath();
+              if (s.kind === 'lasso' && s.points && s.points.length >= 3) {
+                ctx.moveTo(s.points[0].x - s.x, s.points[0].y - s.y);
+                for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x - s.x, s.points[i].y - s.y);
+                ctx.closePath();
+              } else if (s.kind === 'ellipse') {
+                ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+              } else {
+                ctx.rect(0, 0, s.w, s.h);
+              }
+              ctx.clip();
+              ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
             }
-            ctx.clip();
-            ctx.drawImage(layer.canvas, layer.x - s.x, layer.y - s.y);
             ctx.restore();
             state.clipboardLayer = { name: layer.name + ' (วาง)', x: s.x, y: s.y, canvas: c };
             if (isCut && !layer.locked) clearSelectionArea();
@@ -5738,7 +6235,82 @@
           }
           return;
         }
-        if (e.key === 'Escape' && state.selection) { clearSelection(); return; }
+        if ((e.ctrlKey || e.metaKey) && (code === 'KeyD' || e.key.toLowerCase() === 'd')) {
+          e.preventDefault();
+          clearSelection();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'KeyA' || e.key.toLowerCase() === 'a')) {
+          if (!state.hasDoc) return;
+          e.preventDefault();
+          state.selection = { kind: 'rect', x: 0, y: 0, w: state.docWidth, h: state.docHeight, inverted: false };
+          updateSelectionDOM();
+          if (state.activeTool === 'marquee' || state.activeTool === 'lasso') renderOptionsBar();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (code === 'KeyI' || e.key.toLowerCase() === 'i')) {
+          if (state.selection) { e.preventDefault(); invertSelection(); }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'KeyE' || e.key.toLowerCase() === 'e')) {
+          if (!state.hasDoc) return;
+          e.preventDefault();
+          if (e.shiftKey) $('btn-flatten').click();
+          else $('btn-merge-down').click();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'Digit0' || code === 'Numpad0')) {
+          e.preventDefault(); fitToScreen(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'Digit1' || code === 'Numpad1')) {
+          if (!state.hasDoc) return;
+          e.preventDefault(); state.zoom = 1; state.panX = 0; state.panY = 0; applyViewportTransform(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'Equal' || code === 'NumpadAdd')) {
+          e.preventDefault(); $('btn-zoom-in').click(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (code === 'Minus' || code === 'NumpadSubtract')) {
+          e.preventDefault(); $('btn-zoom-out').click(); return;
+        }
+        if (code === 'BracketLeft' || code === 'BracketRight') {
+          const delta = code === 'BracketRight' ? 6 : -6;
+          const t = state.activeTool;
+          if (t === 'brush') {
+            state.toolSettings.brush.size = Math.max(1, Math.min(120, state.toolSettings.brush.size + delta));
+            renderOptionsBar();
+          } else if (t === 'eraser') {
+            state.toolSettings.eraser.size = Math.max(2, Math.min(500, state.toolSettings.eraser.size + delta));
+            renderOptionsBar();
+          } else if (t === 'clone') {
+            state.toolSettings.clone.size = Math.max(4, Math.min(120, state.toolSettings.clone.size + delta));
+            renderOptionsBar();
+          } else if (t === 'retouch' && state.toolSettings.retouch.mode !== 'boxblur') {
+            state.toolSettings.retouch.size = Math.max(4, Math.min(120, state.toolSettings.retouch.size + delta));
+            renderOptionsBar();
+          }
+          return;
+        }
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code) && state.hasDoc) {
+          const l = getActiveLayer();
+          if (!l || l.locked) return;
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 1;
+          if (code === 'ArrowUp') l.y -= step;
+          if (code === 'ArrowDown') l.y += step;
+          if (code === 'ArrowLeft') l.x -= step;
+          if (code === 'ArrowRight') l.x += step;
+          render();
+          return;
+        }
+        if (e.key === 'Enter') {
+          if (state.activeTool === 'crop') { e.preventDefault(); applyCrop(); return; }
+          if (state.distort) { e.preventDefault(); applyDistort(); return; }
+        }
+        if (e.key === 'Escape') {
+          if (state.activeTool === 'crop') { selectTool('move'); return; }
+          if (state.distort) { cancelDistort(); return; }
+          if (state.selection) { clearSelection(); return; }
+        }
         if (e.key === 'Delete' || e.key === 'Backspace') {
           if (!state.hasDoc) return;
           e.preventDefault();
@@ -5778,7 +6350,7 @@
           }
           return;
         }
-        const map = { a: 'cursor', v: 'move', m: 'marquee', l: 'lasso', c: 'crop', b: 'brush', e: 'eraser', w: 'removebg', s: 'clone', r: 'retouch', g: 'fill', k: 'gradient', t: 'text', u: 'shape', i: 'eyedropper', h: 'hand' };
+        const map = { a: 'cursor', v: 'move', m: 'marquee', l: 'lasso', c: 'crop', b: 'brush', e: 'eraser', w: 'removebg', s: 'clone', r: 'retouch', g: 'fill', k: 'gradient', t: 'text', u: 'shape', p: 'pen', i: 'eyedropper', h: 'hand' };
         const tool = map[e.key.toLowerCase()];
         if (tool) selectTool(tool);
       });
