@@ -4216,7 +4216,14 @@
         }
 
         if (tool === 'retouch') {
-          const layer = getActiveLayer();
+          let layer = getActiveLayer();
+          if (!layer) {
+            layer = findLayerAtPoint(pt.x, pt.y) || [...state.layers].reverse().find(l => isLayerVisible(l) && !l.locked && l.type !== 'text');
+            if (layer) {
+              state.activeLayerId = layer.id;
+              renderLayersUI();
+            }
+          }
           if (!layer || layer.locked || layer.type === 'text') return;
           mainCanvas.setPointerCapture(e.pointerId);
           if (state.toolSettings.retouch.mode === 'boxblur') {
@@ -4224,7 +4231,8 @@
             return;
           }
           pointerAction = { type: 'retouch', layer };
-          applyRetouchBrush(layer, pt.x - layer.x, pt.y - layer.y);
+          const loc = toLayerLocal(layer, pt.x, pt.y);
+          applyRetouchBrush(layer, loc.x, loc.y);
           render();
           return;
         }
@@ -4619,6 +4627,34 @@
         const h = y1 - y0;
         if (w <= 2 || h <= 2) return;
 
+        if (rt.mode === 'blur') {
+          const blurRadius = Math.max(3, Math.round((rt.strength / 100) * 18));
+          const pad = blurRadius * 2;
+          const sx0 = Math.max(0, x0 - pad);
+          const sy0 = Math.max(0, y0 - pad);
+          const sx1 = Math.min(lw, x1 + pad);
+          const sy1 = Math.min(lh, y1 + pad);
+          const sw = sx1 - sx0;
+          const sh = sy1 - sy0;
+          if (sw <= 2 || sh <= 2) return;
+          const tmp = document.createElement('canvas');
+          tmp.width = sw;
+          tmp.height = sh;
+          const tctx = tmp.getContext('2d');
+          tctx.filter = `blur(${blurRadius}px)`;
+          tctx.drawImage(layer.canvas, sx0, sy0, sw, sh, 0, 0, sw, sh);
+
+          const ctx = layer.canvas.getContext('2d');
+          ctx.save();
+          if (state.selection) clipToSelection(ctx, layer);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(tmp, x0 - sx0, y0 - sy0, w, h, x0, y0, w, h);
+          ctx.restore();
+          return;
+        }
+
         const ctx = layer.canvas.getContext('2d');
         const img = ctx.getImageData(x0, y0, w, h);
         const d = img.data;
@@ -4633,29 +4669,10 @@
             const i = (y * w + x) * 4;
             if (src[i + 3] === 0) continue;
 
-            if (rt.mode === 'blur') {
-              if (x === 0 || y === 0 || x === w - 1 || y === h - 1) continue;
-              let sr = 0, sg = 0, sb = 0, cnt = 0;
-              for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                  const ni = ((y + dy) * w + (x + dx)) * 4;
-                  if (src[ni + 3] > 0) {
-                    sr += src[ni]; sg += src[ni + 1]; sb += src[ni + 2]; cnt++;
-                  }
-                }
-              }
-              if (cnt > 0) {
-                const k = Math.min(1, falloff * 0.85);
-                d[i] = Math.round(src[i] * (1 - k) + (sr / cnt) * k);
-                d[i + 1] = Math.round(src[i + 1] * (1 - k) + (sg / cnt) * k);
-                d[i + 2] = Math.round(src[i + 2] * (1 - k) + (sb / cnt) * k);
-              }
-            } else {
-              const delta = (rt.mode === 'dodge' ? 28 : -28) * falloff;
-              d[i] = Math.max(0, Math.min(255, src[i] + delta));
-              d[i + 1] = Math.max(0, Math.min(255, src[i + 1] + delta));
-              d[i + 2] = Math.max(0, Math.min(255, src[i + 2] + delta));
-            }
+            const delta = (rt.mode === 'dodge' ? 28 : -28) * falloff;
+            d[i] = Math.max(0, Math.min(255, src[i] + delta));
+            d[i + 1] = Math.max(0, Math.min(255, src[i + 1] + delta));
+            d[i + 2] = Math.max(0, Math.min(255, src[i + 2] + delta));
           }
         }
         ctx.putImageData(img, x0, y0);
